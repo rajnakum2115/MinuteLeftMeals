@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.9" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+    <PackageReference Include="Razorpay" Version="3.0.2">
+      <NoWarn>NU1701</NoWarn>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Exclude test project sources that live under this directory from being compiled by the web project -->
+  <ItemGroup>
+    <Compile Remove="MinuteLeftMeals.Tests/**/*.cs" />
+    <None Include="MinuteLeftMeals.Tests/**/*.cs" />
+  </ItemGroup>
+
+  <!-- macOS-safe: clear quarantine/provenance on build output so dotnet run can exec the app -->
+  <!-- <Target Name="ClearMacQuarantine" AfterTargets="Build">
+    <Message Text="Clearing macOS quarantine/provenance on $(TargetDir) ..." Importance="high" />
+    <Exec Command="bash -c 'if command -v xattr &gt;/dev/null; then xattr -dr com.apple.quarantine &quot;$(TargetDir)&quot; || true; xattr -dr com.apple.provenance &quot;$(TargetDir)&quot; || true; fi'" />
+  </Target> -->
+
+</Project>

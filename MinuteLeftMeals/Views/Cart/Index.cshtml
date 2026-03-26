@@ -1,0 +1,383 @@
+@model MinuteLeftMeals.Controllers.CartViewModel
+@{
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+    ViewData["Title"] = "Shopping Cart - Review Your Order";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-shopping-cart me-3"></i>Shopping Cart
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Review your items and proceed to checkout</p>
+    </div>
+</div>
+
+<!-- Alerts -->
+@if (TempData["CartError"] != null)
+{
+    <div class="container mt-4">
+        <div class="alert alert-danger animate-fade-in-up">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["CartError"]
+        </div>
+    </div>
+}
+@if (TempData["CartPaid"] != null)
+{
+    <div class="container mt-4">
+        <div class="alert alert-success animate-fade-in-up">
+            <i class="fas fa-check-circle me-2"></i>
+            Payment successful! Your orders have been created.
+        </div>
+    </div>
+}
+
+@if (!Model.Lines.Any())
+{
+    <!-- Empty Cart -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center animate-fade-in-up">
+                <div class="mb-4">
+                    <i class="fas fa-shopping-cart fa-4x text-muted"></i>
+                </div>
+                <h3 class="text-muted mb-3">Your Cart is Empty</h3>
+                <p class="text-muted mb-4">
+                    Looks like you haven't added any items to your cart yet. 
+                    Start browsing our amazing food deals!
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+
+                    <a asp-controller="Buyer" asp-action="Sellers" class="btn btn-outline-primary btn-lg hover-lift">
+                        <i class="fas fa-store me-2"></i>View Restaurants
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- Cart Items -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    @{
+                        var groups = Model.Lines.GroupBy(x => x.SellerName).OrderBy(g => g.Key);
+                    }
+                    
+                    @foreach (var g in groups)
+                    {
+                        <div class="card hover-lift animate-fade-in-up mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-store me-2"></i>@g.Key
+                                </h5>
+                            </div>
+                            <div class="card-body p-0">
+                                @foreach (var l in g)
+                                {
+                                    <div class="cart-item p-3 border-bottom">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-4">
+                                                <h6 class="mb-1">@l.ItemName</h6>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-tag me-1"></i>@string.Format("{0:P0}", l.DiscountPercent) off
+                                                </small>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="quantity-controls d-flex align-items-center gap-2">
+                                                    <form asp-action="Update" method="post" class="d-inline">
+                                                        <input type="hidden" name="batchId" value="@l.BatchId" />
+                                                        <input type="hidden" name="quantity" value="@Math.Max(1, l.Quantity - 1)" />
+                                                        <button class="btn btn-sm btn-outline-secondary rounded-circle" type="submit">
+                                                            <i class="fas fa-minus"></i>
+                                                        </button>
+                                                    </form>
+                                                    <span class="quantity-display fw-bold px-3">@l.Quantity</span>
+                                                    <form asp-action="Update" method="post" class="d-inline">
+                                                        <input type="hidden" name="batchId" value="@l.BatchId" />
+                                                        <input type="hidden" name="quantity" value="@(l.Quantity + 1)" />
+                                                        <button class="btn btn-sm btn-outline-secondary rounded-circle" type="submit">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                <form asp-action="Update" method="post" class="mt-2">
+                                                    <input type="hidden" name="batchId" value="@l.BatchId" />
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="number" name="quantity" value="@l.Quantity" min="1" class="form-control" />
+                                                        <button class="btn btn-outline-primary hover-lift" type="submit" title="Update quantity">
+                                                            <i class="fas fa-sync"></i> Update
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="col-md-2 text-center">
+                                                <div class="fw-bold">@l.UnitPrice.ToString("C")</div>
+                                                <small class="text-muted">per item</small>
+                                            </div>
+                                            <div class="col-md-2 text-center">
+                                                <div class="fw-bold text-success fs-5">@l.Subtotal.ToString("C")</div>
+                                                <small class="text-muted">subtotal</small>
+                                            </div>
+                                            <div class="col-md-1 text-end">
+                                                <form asp-action="Remove" method="post">
+                                                    <input type="hidden" name="batchId" value="@l.BatchId" />
+                                                    <button class="btn btn-sm btn-outline-danger rounded-circle" type="submit" title="Remove item">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="col-lg-4">
+                    <div class="card hover-lift animate-fade-in-up sticky-top" style="top: 2rem;">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-receipt me-2"></i>Order Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Price Breakdown -->
+                            <div class="summary-item d-flex justify-content-between py-2">
+                                <span><i class="fas fa-shopping-basket me-2 text-primary"></i>Products</span>
+                                <strong>@Model.ProductSubtotal.ToString("C")</strong>
+                            </div>
+                            <div class="summary-item d-flex justify-content-between py-2">
+                                <span><i class="fas fa-percentage me-2 text-info"></i>Website commission (5%)</span>
+                                <strong>@Model.WebsiteCommission.ToString("C")</strong>
+                            </div>
+                            
+                            <!-- Promo Code -->
+                            <div class="promo-section my-3 p-3 bg-light rounded">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="fas fa-tag me-2 text-warning"></i>Promo Code
+                                </label>
+                                <form asp-action="ApplyPromo" method="post" class="d-flex gap-2">
+                                    <input class="form-control" type="text" name="code" value="@Model.PromoCode" placeholder="Enter promo code" />
+                                    <button class="btn btn-outline-primary hover-lift" type="submit" title="Apply promo code">
+                                        <i class="fas fa-check"></i> Apply
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <div class="summary-item d-flex justify-content-between py-2">
+                                <span><i class="fas fa-gift me-2 text-success"></i>Promo discount</span>
+                                <strong class="text-success">-@Model.PromoDiscount.ToString("C")</strong>
+                            </div>
+                            
+                            <hr class="my-3">
+                            
+                            <!-- Total -->
+                            <div class="total-section d-flex justify-content-between py-3 bg-light rounded px-3 mb-3">
+                                <span class="fs-5 fw-bold">
+                                    <i class="fas fa-calculator me-2 text-primary"></i>Total
+                                </span>
+                                <strong class="fs-4 text-primary">@Model.Total.ToString("C")</strong>
+                            </div>
+                            
+                            <!-- Payment Method -->
+                            <div class="payment-section mb-3">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="fas fa-credit-card me-2 text-secondary"></i>Payment Method
+                                </label>
+                                <form asp-action="SetPayment" method="post" class="d-flex gap-2">
+                                    <select class="form-select" name="paymentMode">
+                                        @{ var pm = Model.PaymentMode ?? string.Empty; bool p1 = pm=="Pay at pickup"; bool p2 = pm=="Online"; }
+                                        <option value="">-- Select Payment Method --</option>
+                                        @if (p1) { <option value="Pay at pickup" selected>💵 Pay at pickup</option> } else { <option value="Pay at pickup">💵 Pay at pickup</option> }
+                                        @if (p2) { <option value="Online" selected>💳 Online Payment</option> } else { <option value="Online">💳 Online Payment</option> }
+                                    </select>
+                                    <button class="btn btn-outline-secondary hover-lift" type="submit" title="Save payment method">
+                                        <i class="fas fa-save"></i> Save
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Pay Now Button -->
+                            <form asp-action="PayNow" method="post">
+                                <button id="pay-now-btn" class="btn btn-success btn-lg w-100 hover-lift" type="submit" @(string.IsNullOrEmpty(Model.PaymentMode)?"disabled":null)>
+                                    <i class="fas fa-credit-card me-2"></i>Pay Now
+                                </button>
+                            </form>
+                            
+                            @if (string.IsNullOrEmpty(Model.PaymentMode))
+                            {
+                                <small class="text-muted d-block text-center mt-2">
+                                    <i class="fas fa-info-circle me-1"></i>Please select a payment method
+                                </small>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+@section Styles {
+    <style>
+        .cart-item {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .cart-item:hover {
+            background-color: rgba(255, 107, 107, 0.05);
+            border-left-color: var(--primary-color);
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none !important;
+        }
+        
+        .quantity-controls {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 25px;
+            padding: 0.5rem;
+        }
+        
+        .quantity-display {
+            background: white;
+            border-radius: 15px;
+            min-width: 50px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+        
+        .summary-item {
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            padding: 0.5rem !important;
+        }
+        
+        .summary-item:hover {
+            background-color: rgba(255, 107, 107, 0.05);
+        }
+        
+        .promo-section {
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .promo-section:hover {
+            border-color: var(--warning-color);
+            background-color: rgba(243, 156, 18, 0.05) !important;
+        }
+        
+        .total-section {
+            background: var(--gradient-primary) !important;
+            color: white !important;
+        }
+        
+        .total-section span,
+        .total-section strong {
+            color: white !important;
+        }
+        
+        .payment-section .form-select {
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-section .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+        }
+        
+        .sticky-top {
+            position: sticky;
+            top: 2rem;
+            z-index: 10;
+        }
+        
+        @@media (max-width: 768px) {
+            .cart-item .row > div {
+                margin-bottom: 1rem;
+            }
+            
+            .cart-item .col-md-4,
+            .cart-item .col-md-3,
+            .cart-item .col-md-2,
+            .cart-item .col-md-1 {
+                text-align: center !important;
+            }
+            
+            .quantity-controls {
+                justify-content: center;
+            }
+            
+            .sticky-top {
+                position: relative;
+                top: auto;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        (function(){
+            const btn = document.getElementById('pay-now-btn');
+            if(!btn) return;
+            btn.addEventListener('click', async function(e){
+                // If Online, intercept and use Razorpay checkout
+                var pmSel = document.querySelector('select[name="paymentMode"]');
+                var pm = pmSel ? pmSel.value : '';
+                if(pm !== 'Online') return; // allow normal form submit for Pay at pickup
+                e.preventDefault();
+                try {
+                    const resp = await fetch('@Url.Action("CreateRazorpayOrder", "Cart")', { method: 'POST' });
+                    if(!resp.ok){
+                        const t = await resp.text();
+                        alert('Unable to start payment: ' + t);
+                        return;
+                    }
+                    const data = await resp.json();
+                    const options = {
+                        key: data.key,
+                        amount: data.amount,
+                        currency: data.currency,
+                        name: 'MinuteLeftMeals',
+                        description: 'Order payment',
+                        order_id: data.order_id,
+                        handler: async function (response) {
+                            const form = new FormData();
+                            form.append('razorpay_payment_id', response.razorpay_payment_id);
+                            form.append('razorpay_order_id', response.razorpay_order_id);
+                            form.append('razorpay_signature', response.razorpay_signature);
+                            const vr = await fetch('@Url.Action("VerifyRazorpay", "Cart")', { method: 'POST', body: form });
+                            if(!vr.ok){
+                                const t = await vr.text();
+                                alert('Payment verification failed: ' + t);
+                                return;
+                            }
+                            const rj = await vr.json();
+                            if(rj.ok && rj.redirect){ window.location.href = rj.redirect; }
+                            else { window.location.reload(); }
+                        },
+                        theme: { color: '#198754' }
+                    };
+                    const rzp = new Razorpay(options);
+                    rzp.on('payment.failed', function (resp) {
+                        alert('Payment failed: ' + (resp.error && resp.error.description ? resp.error.description : '')); 
+                    });
+                    rzp.open();
+                } catch(err){
+                    console.error(err);
+                    alert('Payment error. Please try again.');
+                }
+            });
+        })();
+    </script>
+}

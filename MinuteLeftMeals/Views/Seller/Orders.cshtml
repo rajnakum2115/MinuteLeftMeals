@@ -1,0 +1,341 @@
+@model IEnumerable<MinuteLeftMeals.Models.Reservation>
+@{
+    Layout = "~/Views/Shared/_SellerLayout.cshtml";
+    ViewData["Title"] = "Orders Management - Handle Customer Orders";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-list-alt me-3"></i>Orders Management
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Process customer orders and manage pickups</p>
+    </div>
+</div>
+
+<!-- Success Alert -->
+@if (TempData["PickupVerified"] != null)
+{
+    <div class="container mt-4">
+        <div class="alert alert-success animate-fade-in-up">
+            <i class="fas fa-check-circle me-2"></i>
+            Pickup verified successfully! Order has been completed.
+        </div>
+    </div>
+}
+
+<!-- QR Scanner Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="card hover-lift animate-fade-in-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-qrcode me-2 text-primary"></i>QR Code Scanner
+                </h5>
+                <small class="text-muted">Verify customer pickups using QR codes</small>
+            </div>
+            <div class="card-body">
+                <!-- Manual QR Input -->
+                <form asp-action="VerifyPickup" method="post" class="mb-3" id="qrManualForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <input type="text" name="qr" class="form-control form-control-lg" placeholder="Scan or manually enter QR code value" />
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary btn-lg w-100 hover-lift" type="submit">
+                                <i class="fas fa-check me-2"></i>Verify Pickup
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <!-- Camera Scanner -->
+                <div class="text-center">
+                    <button class="btn btn-outline-secondary btn-lg hover-lift" id="btnStartScanner" type="button">
+                        <i class="fas fa-camera me-2"></i>Scan with Camera
+                    </button>
+                    <p class="text-muted mt-2 mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Grant camera permission to scan customer QR codes automatically
+                    </p>
+                </div>
+                
+                <!-- Scanner Container -->
+                <div class="mt-4 text-center" id="scannerContainer" style="display:none;">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <video id="qrVideo" playsinline class="rounded" style="max-width: 320px; width: 100%; border: 2px solid var(--bs-primary);"></video>
+                            <canvas id="qrCanvas" style="display:none;"></canvas>
+                            <div class="mt-2 text-muted">
+                                <i class="fas fa-crosshairs me-1"></i>
+                                Point camera at the customer's QR code
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Orders Section -->
+<section class="py-5">
+    <div class="container">
+        @if (Model.Any())
+        {
+            <div class="row g-4">
+                @foreach (var r in Model)
+                {
+                    <div class="col-lg-6 col-xl-4">
+                        <div class="card h-100 hover-lift animate-fade-in-up">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Order #@r.Id</h6>
+                                    @if (r.ReadyForPickup)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Ready
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Preparing
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Item Info -->
+                                <div class="mb-3">
+                                    <h5 class="card-title mb-2">@r.Batch.Item.Name</h5>
+                                    <div class="row g-2 small">
+                                        <div class="col-6">
+                                            <i class="fas fa-shopping-basket text-primary me-1"></i>
+                                            <strong>Quantity:</strong> @r.Quantity
+                                        </div>
+                                        <div class="col-6">
+                                            <i class="fas fa-rupee-sign text-success me-1"></i>
+                                            <strong>Total:</strong> @((r.UnitPriceAtReservation * r.Quantity).ToString("C", new System.Globalization.CultureInfo("en-IN")))
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Customer Info -->
+                                <div class="mb-3 p-2 bg-light rounded">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-user text-secondary me-2"></i>
+                                        <strong>Customer</strong>
+                                    </div>
+                                    <div class="small text-muted">
+                                        <div>@(r.Buyer?.Email ?? "N/A")</div>
+                                        <div>
+                                            <i class="fas fa-credit-card me-1"></i>
+                                            Payment: @r.PaymentMode
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Order Time -->
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        Ordered: @r.ReservedAtUtc.ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                    </small>
+                                </div>
+                                
+                                @if (r.ReadyForPickup && r.ReadyMarkedAtUtc.HasValue)
+                                {
+                                    <div class="alert alert-success py-2 mb-3">
+                                        <small>
+                                            <i class="fas fa-check-circle me-1"></i>
+                                            Ready since: @r.ReadyMarkedAtUtc.Value.ToLocalTime().ToString("HH:mm")
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-grid gap-2">
+                                    <a class="btn btn-outline-primary btn-sm hover-lift" asp-action="OrderDetails" asp-route-id="@r.Id">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                    @if (!r.ReadyForPickup)
+                                    {
+                                        <form asp-action="MarkReady" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button class="btn btn-success btn-sm hover-lift w-100" type="submit">
+                                                <i class="fas fa-check me-1"></i>Mark Ready for Pickup
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-center">
+                                            <small class="text-success">
+                                                <i class="fas fa-thumbs-up me-1"></i>
+                                                Ready for customer pickup
+                                            </small>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 animate-fade-in-up">
+                <div class="mb-4">
+                    <i class="fas fa-list-alt fa-4x text-muted"></i>
+                </div>
+                <h3 class="text-muted mb-3">No Pending Orders</h3>
+                <p class="text-muted mb-4">
+                    Great! You're all caught up. New orders will appear here as customers make reservations.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Seller" asp-action="Batches" class="btn btn-primary hover-lift">
+                        <i class="fas fa-boxes me-2"></i>Manage Batches
+                    </a>
+                    <a asp-controller="Seller" asp-action="Dashboard" class="btn btn-outline-secondary hover-lift">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Quick Stats -->
+@if (Model.Any())
+{
+    <section class="py-4 bg-light">
+        <div class="container">
+            <div class="row g-3 text-center">
+                <div class="col-md-3">
+                    <div class="card border-0">
+                        <div class="card-body">
+                            <h4 class="text-primary">@Model.Count()</h4>
+                            <small class="text-muted">Total Orders</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0">
+                        <div class="card-body">
+                            <h4 class="text-success">@Model.Count(r => r.ReadyForPickup)</h4>
+                            <small class="text-muted">Ready for Pickup</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0">
+                        <div class="card-body">
+                            <h4 class="text-warning">@Model.Count(r => !r.ReadyForPickup)</h4>
+                            <small class="text-muted">Being Prepared</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0">
+                        <div class="card-body">
+                            <h4 class="text-info">@Model.Sum(r => r.UnitPriceAtReservation * r.Quantity).ToString("C", new System.Globalization.CultureInfo("en-IN"))</h4>
+                            <small class="text-muted">Total Value</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script>
+        (function(){
+            const startBtn = document.getElementById('btnStartScanner');
+            const container = document.getElementById('scannerContainer');
+            const video = document.getElementById('qrVideo');
+            const canvas = document.getElementById('qrCanvas');
+            const ctx = canvas.getContext('2d');
+            let stream;
+            let rafId;
+
+            async function startScanner(){
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    video.srcObject = stream;
+                    await video.play();
+                    container.style.display = '';
+                    tick();
+                } catch (err) {
+                    alert('Camera access denied or unavailable.');
+                    console.error(err);
+                }
+            }
+
+            async function verify(qrValue){
+                try {
+                    const form = document.getElementById('qrManualForm');
+                    const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+                    const res = await fetch('@Url.Action("VerifyPickup", "Seller")', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
+                        body: `qr=${encodeURIComponent(qrValue)}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                    });
+                    if(res.ok){
+                        location.reload();
+                    }
+                } catch(e){ console.error(e); }
+            }
+
+            function tick(){
+                if(video.readyState === video.HAVE_ENOUGH_DATA){
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                    if (code && code.data) {
+                        stopScanner();
+                        const val = (code.data || '').trim();
+                        // If scanned content is a URL (e.g., Seller MarkReadyByQr link), navigate to it
+                        if (/^https?:\/\//i.test(val)) {
+                            window.location.href = val;
+                            return;
+                        }
+                        // Otherwise treat it as the buyer pickup QR value and verify
+                        verify(val);
+                        return;
+                    }
+                }
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function stopScanner(){
+                if(rafId) cancelAnimationFrame(rafId);
+                if(stream){
+                    stream.getTracks().forEach(t => t.stop());
+                    stream = null;
+                }
+                container.style.display = 'none';
+            }
+
+            startBtn?.addEventListener('click', function(){
+                if(stream){
+                    stopScanner();
+                } else {
+                    startScanner();
+                }
+            });
+
+            window.addEventListener('beforeunload', stopScanner);
+        })();
+    </script>
+}
+
+

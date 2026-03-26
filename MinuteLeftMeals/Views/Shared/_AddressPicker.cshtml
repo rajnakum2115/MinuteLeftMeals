@@ -1,0 +1,31 @@
+@* Reusable address picker: auto-detect only *@
+@model MinuteLeftMeals.ViewModels.RegisterViewModel
+<div class="card mt-3">
+    <div class="card-header">Location</div>
+    <div class="card-body">
+
+        <div id="autoSection" class="mb-3">
+            <button type="button" class="btn btn-outline-primary" id="btnDetectLocation">Detect my location</button>
+            <div class="form-text">We'll use your device location to set latitude/longitude.</div>
+        </div>
+
+        @* Google Maps search and manual entry sections removed *@
+
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label class="form-label">Latitude</label>
+                <input class="form-control" asp-for="Latitude" type="number" step="any" />
+                <span asp-validation-for="Latitude" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Longitude</label>
+                <input class="form-control" asp-for="Longitude" type="number" step="any" />
+                <span asp-validation-for="Longitude" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Scripts are included by parent view's Scripts section *@
+
+

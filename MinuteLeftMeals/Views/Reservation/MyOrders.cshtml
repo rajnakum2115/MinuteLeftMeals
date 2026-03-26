@@ -1,0 +1,346 @@
+@model List<MinuteLeftMeals.Models.Reservation>
+@{
+    ViewData["Title"] = "My Active Orders - Track Your Orders";
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+
+    // ✅ Force IST timezone for display
+    var istZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-receipt me-3"></i>My Active Orders
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Track your current orders and pickup status</p>
+    </div>
+</div>
+
+<!-- Search Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="card hover-lift animate-fade-in-up">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-center">
+                    <div class="col-md-8">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">
+                                <i class="fas fa-search text-primary"></i>
+                            </span>
+                            <input name="q" id="activeSearch" type="search" value="@Context.Request.Query["q"]" 
+                                   class="form-control" placeholder="Search by item name or restaurant..." />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg hover-lift">
+                                <i class="fas fa-search me-2"></i>Search Orders
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Search filters instantly as you type, or click search for server-side filtering
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Orders Section -->
+<section class="py-5">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 animate-fade-in-up">
+                <div class="mb-4">
+                    <i class="fas fa-shopping-cart fa-4x text-muted"></i>
+                </div>
+                <h3 class="text-muted mb-3">No Active Orders</h3>
+                <p class="text-muted mb-4">
+                    You don't have any active orders right now. 
+                    Browse our food deals to place your first order!
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Buyer" asp-action="Sellers" class="btn btn-outline-secondary btn-lg hover-lift">
+                        <i class="fas fa-store me-2"></i>Find Restaurants
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Orders Cards -->
+            <div class="row g-4">
+                @foreach (var r in Model)
+                {
+                    // ✅ Convert pickup window to IST
+                    var pickupStartIst = TimeZoneInfo.ConvertTimeFromUtc(r.Batch.PickupWindowStartUtc, istZone);
+                    var pickupEndIst = TimeZoneInfo.ConvertTimeFromUtc(r.Batch.PickupWindowEndUtc, istZone);
+
+                    // ✅ Expiry time in IST (30 minutes after ready)
+                    var expiryIst = r.ReadyMarkedAtUtc.HasValue 
+                        ? TimeZoneInfo.ConvertTimeFromUtc(r.ReadyMarkedAtUtc.Value, istZone).AddMinutes(30) 
+                        : (DateTime?)null;
+
+                    <div class="col-lg-6">
+                        <div class="card h-100 hover-lift animate-fade-in-up active-order-card" data-res-id="@r.Id">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">@r.Batch.Item.Name</h5>
+                                    <span class="badge bg-@(r.ReadyForPickup ? "success" : "warning") status-label fs-6">
+                                        @if (r.ReadyForPickup)
+                                        {
+                                            <i class="fas fa-check-circle me-1"></i>@:Ready for Pickup
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-clock me-1"></i>@:Being Prepared
+                                        }
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-store me-1"></i>@r.Batch.Seller.BusinessName
+                                </small>
+                            </div>
+                            <div class="card-body">
+                                <!-- Order Details -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-shopping-basket text-primary mb-1"></i>
+                                            <div class="fw-bold">@r.Quantity</div>
+                                            <small class="text-muted">Quantity</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-rupee-sign text-success mb-1"></i>
+                                            <div class="fw-bold">@r.UnitPriceAtReservation.ToString("C")</div>
+                                            <small class="text-muted">Per Item</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-receipt text-info mb-1"></i>
+                                            <div class="fw-bold">@((r.UnitPriceAtReservation * r.Quantity).ToString("C"))</div>
+                                            <small class="text-muted">Total</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pickup Window -->
+                                <div class="alert alert-info py-2 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <div>
+                                            <strong>Pickup Window (IST):</strong><br>
+                                            <small>@pickupStartIst.ToString("MMM dd, HH:mm") - @pickupEndIst.ToString("HH:mm")</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Countdown Timer -->
+                                @if (expiryIst.HasValue)
+                                {
+                                    <div class="text-center mb-3">
+                                        <div class="countdown-container">
+                                            <span class="badge bg-dark countdown fs-6 px-3 py-2" 
+                                                  data-status="@r.Status" 
+                                                  data-expiry="@expiryIst.Value.ToString("o")">
+                                                <i class="fas fa-hourglass-half me-1"></i>--:--
+                                            </span>
+                                            <div class="small text-muted mt-1">Time remaining for pickup</div>
+                                        </div>
+                                    </div>
+                                }
+                                
+                                <!-- Actions -->
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a class="btn btn-primary btn-sm hover-lift" asp-action="Details" asp-route-id="@r.Id">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                    
+                                    <a target="_blank" rel="noopener" 
+                                       href="https://www.google.com/maps/search/?api=1&query=@r.Batch.Seller.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture),@r.Batch.Seller.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                       class="btn btn-outline-secondary btn-sm hover-lift">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Get Directions
+                                    </a>
+                                    
+                                    <button type="button" class="btn btn-outline-info btn-sm hover-lift refresh-btn">
+                                        <i class="fas fa-sync-alt me-1"></i>Refresh Status
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <!-- Auto-refresh Info -->
+            <div class="text-center mt-4 animate-fade-in-up delay-1">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <i class="fas fa-sync-alt text-primary fa-2x mb-2"></i>
+                        <h6>Real-time Updates</h6>
+                        <small class="text-muted">
+                            Order status updates automatically every 8 seconds. 
+                            You'll be notified when your order is ready for pickup!
+                        </small>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .active-order-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+        
+        .active-order-card:hover {
+            border-color: var(--bs-primary);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .countdown-container {
+            position: relative;
+        }
+        
+        .countdown {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem !important;
+            min-width: 80px;
+            display: inline-block;
+        }
+        
+        .table-success {
+            animation: highlight 1.5s ease-in-out;
+        }
+        
+        @@keyframes highlight {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(25, 135, 84, 0.2); }
+            100% { background-color: transparent; }
+        }
+    </style>
+}
+@section Scripts {
+    <script>
+        async function refreshRow(row) {
+            const id = row.getAttribute('data-res-id');
+            try {
+                const res = await fetch('@Url.Action("Status", "Reservation")?id=' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                const label = row.querySelector('.status-label');
+                const wasReady = label.classList.contains('bg-success');
+                if (data.ready) {
+                    label.classList.remove('bg-secondary');
+                    label.classList.add('bg-success');
+                    label.textContent = 'Ready for pickup';
+                    if (!wasReady) {
+                        row.classList.add('table-success');
+                        setTimeout(() => row.classList.remove('table-success'), 1500);
+                    }
+                } else {
+                    label.classList.remove('bg-success');
+                    label.classList.add('bg-secondary');
+                    label.textContent = 'Pending';
+                }
+            } catch {}
+        }
+
+        document.querySelectorAll('.refresh-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const row = e.target.closest('tr');
+                await refreshRow(row);
+            });
+        });
+
+        // Client-side search
+        const searchInput = document.getElementById('activeSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const q = searchInput.value.trim().toLowerCase();
+                document.querySelectorAll('tbody tr[data-res-id]').forEach(row => {
+                    const cells = Array.from(row.cells);
+                    const hay = (cells[0].innerText + ' ' + cells[1].innerText).toLowerCase();
+                    row.style.display = hay.includes(q) ? '' : 'none';
+                });
+            });
+        }
+
+        // Bulk refresh every 8 seconds
+        setInterval(async () => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-res-id]'));
+            const ids = rows.map(r => r.getAttribute('data-res-id')).filter(Boolean);
+            if (ids.length === 0) return;
+            try {
+                const res = await fetch('@Url.Action("StatusBulk", "Reservation")?ids=' + ids.join(','), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!res.ok) return;
+                const list = await res.json();
+                const byId = new Map(list.map(x => [String(x.id), x]));
+                for (const row of rows) {
+                    const id = row.getAttribute('data-res-id');
+                    const x = byId.get(id);
+                    if (!x) continue;
+                    const label = row.querySelector('.status-label');
+                    const wasReady = label.classList.contains('bg-success');
+                    if (x.ready) {
+                        label.classList.remove('bg-secondary');
+                        label.classList.add('bg-success');
+                        label.textContent = 'Ready for pickup';
+                        if (!wasReady) {
+                            row.classList.add('table-success');
+                            setTimeout(() => row.classList.remove('table-success'), 1500);
+                        }
+                    } else {
+                        label.classList.remove('bg-success');
+                        label.classList.add('bg-secondary');
+                        label.textContent = 'Pending';
+                    }
+                }
+            } catch {}
+        }, 8000);
+
+        // Countdown timers in IST
+        function pad(n){ return n<10?('0'+n):String(n); }
+        function nowIst(){
+            return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+        }
+        function updateCountdowns(){
+            const now = nowIst();
+            document.querySelectorAll('.countdown').forEach(el =>{
+                const exp = el.getAttribute('data-expiry');
+                if(!exp) return;
+                const t = new Date(exp);
+                let diff = Math.floor((t - now)/1000);
+                const status = (el.getAttribute('data-status')||'');
+                if (diff <= 0){
+                    el.classList.remove('bg-dark');
+                    if (status.toLowerCase() === 'expired') { 
+                        el.textContent = 'Expired'; 
+                        el.classList.add('bg-danger'); 
+                    }
+                    else { 
+                        el.textContent = 'Overdue'; 
+                        el.classList.add('bg-warning'); 
+                    }
+                }
+                else {
+                    const m = Math.floor(diff/60); 
+                    const s = diff%60;
+                    el.textContent = pad(m) + ':' + pad(s);
+                }
+            });
+        }
+        updateCountdowns();
+        setInterval(updateCountdowns, 1000);
+    </script>
+}

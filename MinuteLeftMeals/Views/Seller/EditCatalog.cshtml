@@ -1,0 +1,47 @@
+@model MinuteLeftMeals.Models.Catalog
+@{
+    ViewData["Title"] = "Edit Catalog";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2><i class="fas fa-edit me-2"></i>Edit Catalog</h2>
+        <p class="text-muted">Update your catalog details</p>
+    </div>
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <form asp-action="EditCatalog" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>Catalog Details</strong>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Catalog Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                    <small class="text-muted">Choose a clear, descriptive name</small>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                    <small class="text-muted">Optional: Help customers understand this category</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Catalogs" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save me-1"></i>Save Changes
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,430 @@
+@model IEnumerable<MinuteLeftMeals.ViewModels.SellerSummaryVM>
+@{
+    ViewData["Title"] = "Restaurants - Discover Local Food Deals";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-utensils me-3"></i>Restaurants
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Discover amazing food deals from local restaurants</p>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="card animate-fade-in-up no-hover-transform">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-search me-2 text-primary"></i>Find Your Perfect Restaurant
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <!-- Search Input -->
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-search me-1 text-primary"></i>Search Restaurants
+                        </label>
+                        <input type="search" name="q" value="@Context.Request.Query["q"]" 
+                               placeholder="Search by name, cuisine, or location..." 
+                               class="form-control form-control-lg" />
+                    </div>
+                    
+                    <!-- Location & Distance Dropdown -->
+                    <!-- Location & Distance Dropdown (Stable Manual Control) -->
+<div class="col-12 col-lg-3">
+    <label class="form-label fw-bold">
+        <i class="fas fa-map-marker-alt me-1 text-success"></i>Location & Distance
+    </label>
+
+    <div class="manual-dropdown position-relative">
+        <button type="button" id="locationDropdownBtn" 
+                class="btn btn-outline-secondary btn-lg w-100 d-flex align-items-center justify-content-between">
+            <span><i class="fas fa-sliders-h me-2"></i>Set Location</span>
+            <i class="fas fa-chevron-down small"></i>
+        </button>
+
+        <div id="locationDropdownMenu" 
+             class="dropdown-menu-custom shadow-lg border-0 rounded-3 p-4" 
+             style="min-width: 350px;">
+            <h6 class="border-bottom pb-2 mb-3">
+                <i class="fas fa-crosshairs me-2 text-primary"></i>Location Settings
+            </h6>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted">Latitude</label>
+                <input type="number" step="any" name="lat" 
+                       value="@Context.Request.Query["lat"]"
+                       class="form-control" placeholder="e.g., 19.0760" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted">Longitude</label>
+                <input type="number" step="any" name="lon" 
+                       value="@Context.Request.Query["lon"]"
+                       class="form-control" placeholder="e.g., 72.8777" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted">Search Radius</label>
+                <select name="distanceKm" class="form-select">
+                    @{
+                        var dk = Context.Request.Query["distanceKm"].ToString();
+                        bool d2 = dk == "2"; 
+                        bool d5 = string.IsNullOrEmpty(dk) || dk == "5"; 
+                        bool d10 = dk == "10";
+                    }
+                    @if (d2) { <option value="2" selected>Within 2 km</option> } else { <option value="2">Within 2 km</option> }
+                    @if (d5) { <option value="5" selected>Within 5 km</option> } else { <option value="5">Within 5 km</option> }
+                    @if (d10) { <option value="10" selected>Within 10 km</option> } else { <option value="10">Within 10 km</option> }
+                </select>
+            </div>
+
+            <div class="text-end mt-3">
+                <button type="submit" id="applyLocationBtn" class="btn btn-primary">
+                    <i class="fas fa-check me-1"></i>Apply
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+                    <!-- Sort Options -->
+                    <div class="col-12 col-lg-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-sort me-1 text-warning"></i>Sort By
+                        </label>
+                        @{
+                            var sort = Context.Request.Query["sort"].ToString();
+                            bool sName = string.IsNullOrEmpty(sort) || sort=="name";
+                            bool sDist = sort=="distance";
+                            bool sItems = sort=="items";
+                            var sortLabel = sName ? "Restaurant Name" : sDist ? "Distance (Nearest First)" : sItems ? "Most Active Items" : "Restaurant Name";
+                            var sortValue = sName ? "name" : sDist ? "distance" : sItems ? "items" : "name";
+                        }
+                        <input type="hidden" name="sort" id="sortHidden" value="@sortValue" />
+                        <div class="manual-dropdown position-relative">
+                            <button type="button" id="sortDropdownBtn" 
+                                    class="btn btn-outline-secondary btn-lg w-100 d-flex align-items-center justify-content-between">
+                                <span>@sortLabel</span>
+                                <i class="fas fa-chevron-down small"></i>
+                            </button>
+                            <div id="sortDropdownMenu" 
+                                 class="dropdown-menu-custom shadow-lg border-0 rounded-3 p-2" 
+                                 style="min-width: 280px;">
+                                <button type="button" class="dropdown-option w-100 text-start" data-sort="name">Restaurant Name</button>
+                                <button type="button" class="dropdown-option w-100 text-start" data-sort="distance">Distance (Nearest First)</button>
+                                <button type="button" class="dropdown-option w-100 text-start" data-sort="items">Most Active Items</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="col-12 col-lg-2">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg hover-lift">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                            <a href="@Url.Action("Sellers")" class="btn btn-outline-secondary hover-lift">
+                                <i class="fas fa-undo me-1"></i>Clear
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Results Section -->
+<section class="py-5">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 animate-fade-in-up">
+                <div class="mb-4">
+                    <i class="fas fa-search fa-4x text-muted"></i>
+                </div>
+                <h3 class="text-muted mb-3">No restaurants Found</h3>
+                <p class="text-muted mb-4">
+                    No restaurants with active items match your search criteria. 
+                    Try adjusting your filters or check back later for new deals.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="@Url.Action("Sellers")" class="btn btn-primary hover-lift">
+                        <i class="fas fa-refresh me-2"></i>View All restaurants
+                    </a>
+
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-center mb-4 animate-fade-in-up">
+                <h4 class="mb-0">
+                    <i class="fas fa-store me-2 text-primary"></i>
+                    Found @Model.Count() Restaurant@(Model.Count() == 1 ? "" : "s")
+                </h4>
+                <small class="text-muted">Showing restaurants with active food deals</small>
+            </div>
+            
+            <div class="row g-4">
+                @foreach (var s in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 hover-lift animate-fade-in-up restaurant-card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="mb-0">@s.BusinessName</h5>
+                                            @if (s.DistanceKm.HasValue)
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>@Math.Round(s.DistanceKm.Value,1) km
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-question me-1"></i>Distance unknown
+                                                </span>
+                                            }
+                                        </div>
+                                        <div class="mb-2">
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-utensils me-1"></i>
+                                                @s.ActiveItems Active Deal@(s.ActiveItems == 1 ? "" : "s")
+                                            </span>
+                                        </div>
+                                        @{
+                                            double rating = s.AvgRating ?? 0;
+                                            var pct = Math.Clamp(rating / 5.0 * 100.0, 0.0, 100.0).ToString("0.##");
+                                        }
+                                        <div class="d-flex align-items-center">
+                                            <div class="stars me-2" style="position: relative; display:inline-block; line-height:1; color: #ffc107;">
+                                                <span style="color:#e9ecef;">★★★★★</span>
+                                                <span style="position:absolute; left:0; top:0; white-space:nowrap; overflow:hidden; width:@pct%; color:#ffc107;">★★★★★</span>
+                                            </div>
+<span class="fw-bold">@((s.AvgRating?.ToString("0.0") ?? "0.0"))</span>
+                                            <span class="text-muted ms-1">(@s.ReviewCount review@(s.ReviewCount == 1 ? "" : "s"))</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0">
+                                <div class="d-grid">
+                                    <a class="btn btn-primary hover-lift" href="@Url.Action("SellerItems", "Buyer", new { id = s.SellerId })">
+                                        <i class="fas fa-eye me-2"></i>View Menu & deals
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+@section Styles {
+<style>
+/* Base dropdown styles */
+.dropdown-menu-custom {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1060; /* above backdrop and cards */
+    background-color: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) translateZ(0);
+    transition: all 0.2s ease;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    pointer-events: auto;
+}
+
+/* Visible state */
+.dropdown-menu-custom.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) translateZ(0);
+}
+
+/* Prevent flicker when moving mouse between button and menu */
+.manual-dropdown {
+    position: relative;
+}
+
+/* Backdrop to intercept hover/clicks over cards while dropdown is open */
+.dropdown-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0); /* transparent but captures events */
+    z-index: 1050;
+    display: none;
+}
+
+body.dropdown-open .dropdown-backdrop {
+    display: block;
+}
+
+/* When dropdown is open, prevent underlying cards from lifting (avoids layout shifts under the menu) */
+body.dropdown-open .restaurant-card,
+body.dropdown-open .restaurant-card:hover,
+body.dropdown-open .hover-lift,
+body.dropdown-open .card:hover {
+    transform: none !important;
+    box-shadow: var(--shadow-light) !important;
+}
+
+/* Also block pointer events on restaurant cards while open to stop JS hover handlers */
+body.dropdown-open .restaurant-card {
+    pointer-events: none !important;
+}
+
+/* Ensure dropdown and its contents remain interactive */
+body.dropdown-open .manual-dropdown,
+body.dropdown-open .manual-dropdown * {
+    pointer-events: auto !important;
+}
+
+/* Slight spacing below open dropdown to reduce overlap sensation */
+.manual-dropdown.open { margin-bottom: 8px; }
+
+/* Menu options for custom dropdowns */
+.dropdown-option {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background: transparent;
+    border: none;
+    text-align: left;
+    border-radius: 0.5rem;
+    color: #212529;
+    font-size: 0.95rem;
+}
+.dropdown-option:hover {
+    background-color: #f8f9fa;
+}
+
+</style>
+}
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const toggleBtn = document.getElementById('locationDropdownBtn');
+    const dropdownMenu = document.getElementById('locationDropdownMenu');
+    const applyBtn = document.getElementById('applyLocationBtn');
+const wrapper = toggleBtn.closest('.manual-dropdown');
+
+    // Sort dropdown elements
+    const sortBtn = document.getElementById('sortDropdownBtn');
+    const sortMenu = document.getElementById('sortDropdownMenu');
+    const sortWrapper = sortBtn ? sortBtn.closest('.manual-dropdown') : null;
+    const sortHidden = document.getElementById('sortHidden');
+
+    // Ensure a backdrop exists
+    let backdrop = document.getElementById('dropdownBackdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'dropdownBackdrop';
+        backdrop.className = 'dropdown-backdrop';
+        document.body.appendChild(backdrop);
+    }
+
+function setOpenState(open) {
+        dropdownMenu.classList.toggle('show', open);
+        if (wrapper) wrapper.classList.toggle('open', open);
+        const anyOpen = open || (sortMenu && sortMenu.classList.contains('show'));
+        document.body.classList.toggle('dropdown-open', anyOpen);
+        backdrop.style.display = anyOpen ? 'block' : 'none';
+    }
+
+    function setSortOpen(open) {
+        if (!sortBtn || !sortMenu) return;
+        sortMenu.classList.toggle('show', open);
+        if (sortWrapper) sortWrapper.classList.toggle('open', open);
+        const anyOpen = (dropdownMenu && dropdownMenu.classList.contains('show')) || open;
+        document.body.classList.toggle('dropdown-open', anyOpen);
+        backdrop.style.display = anyOpen ? 'block' : 'none';
+    }
+
+    function closeDropdown() { setOpenState(false); }
+
+// Toggle Location dropdown on button click
+    toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Close sort if open
+        if (sortMenu && sortMenu.classList.contains('show')) setSortOpen(false);
+        const willOpen = !dropdownMenu.classList.contains('show');
+        setOpenState(willOpen);
+    });
+
+    // Toggle Sort dropdown on button click
+    if (sortBtn) {
+        sortBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Close location if open
+            if (dropdownMenu.classList.contains('show')) setOpenState(false);
+            const willOpen = !(sortMenu && sortMenu.classList.contains('show'));
+            setSortOpen(willOpen);
+        });
+    }
+
+// Prevent dropdowns from closing when clicking inside
+    dropdownMenu.addEventListener('click', (e) => { e.stopPropagation(); });
+    if (sortMenu) { sortMenu.addEventListener('click', (e) => { e.stopPropagation(); }); }
+
+// Close dropdown when clicking backdrop
+    backdrop.addEventListener('click', () => { setOpenState(false); if (sortMenu) setSortOpen(false); });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+        const outsideLocation = !dropdownMenu.contains(e.target) && !toggleBtn.contains(e.target);
+        const outsideSort = !(sortMenu && sortBtn) || (!sortMenu.contains(e.target) && !sortBtn.contains(e.target));
+        if (outsideLocation && outsideSort) {
+            setOpenState(false);
+            if (sortMenu) setSortOpen(false);
+        }
+    });
+
+// Close dropdown on Apply button click
+    applyBtn.addEventListener('click', () => {
+        closeDropdown();
+    });
+
+    // Sort option selection (updates hidden field and button label)
+    if (sortMenu) {
+        sortMenu.querySelectorAll('[data-sort]').forEach(opt => {
+            opt.addEventListener('click', () => {
+                const value = opt.getAttribute('data-sort');
+                if (sortHidden) sortHidden.value = value;
+                const label = opt.textContent.trim();
+                if (sortBtn) {
+                    const span = sortBtn.querySelector('span');
+                    if (span) span.textContent = label;
+                }
+                setSortOpen(false);
+            });
+        });
+    }
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            setOpenState(false);
+            if (sortMenu) setSortOpen(false);
+        }
+    });
+});
+</script>
+}

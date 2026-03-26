@@ -1,0 +1,144 @@
+@model IEnumerable<MinuteLeftMeals.Models.Review>
+@{
+    Layout = "~/Views/Shared/_SellerLayout.cshtml";
+    ViewData["Title"] = "Reviews";
+
+    double rating = (double)(ViewBag.AvgRating ?? 0.0);
+    int count = (int)(ViewBag.Count ?? 0);
+    var pct = Math.Clamp(rating / 5.0 * 100.0, 0.0, 100.0).ToString("0.##");
+
+    var filters = ViewBag.Filters;
+    int page = (int)(ViewBag.Page ?? 1);
+    int pageSize = (int)(ViewBag.PageSize ?? 10);
+    int total = (int)(ViewBag.Total ?? 0);
+    string sort = (string)(ViewBag.Sort ?? "date");
+    string dir = (string)(ViewBag.Dir ?? "desc");
+    int pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+}
+<h2 class="d-flex align-items-center gap-3">
+    Reviews
+    <span class="small d-inline-flex align-items-center">
+        <span class="stars" style="position:relative; display:inline-block; line-height:1; font-size:1.1rem;">
+            <span style="color:#ddd;">&#9734;&#9734;&#9734;&#9734;&#9734;</span>
+            <span style="color:#f5c518; position:absolute; left:0; top:0; white-space:nowrap; overflow:hidden; width:@pct%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+        </span>
+        <span class="ms-1">@rating.ToString("0.0")</span>
+        <span class="text-muted ms-1">(@count)</span>
+    </span>
+</h2>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2">
+      <div class="col-12 col-md-4">
+        <label class="form-label">Item</label>
+        <select name="itemId" class="form-select">
+          @{ var sel = Context.Request.Query["itemId"].ToString(); }
+          @if (string.IsNullOrEmpty(sel)) { <option value="" selected>All Items</option>; } else { <option value="">All Items</option>; }
+          @foreach (var it in (IEnumerable<MinuteLeftMeals.Models.Item>)ViewBag.Items)
+          {
+              if (sel == it.Id.ToString()) { <option value="@it.Id" selected>@it.Name</option>; } else { <option value="@it.Id">@it.Name</option>; }
+          }
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label">Min rating</label>
+        <select name="minRating" class="form-select">
+          @{ var mr = Context.Request.Query["minRating"].ToString(); }
+          @if (string.IsNullOrEmpty(mr)) { <option value="" selected>Any</option>; } else { <option value="">Any</option>; }
+          @for (var r=1; r<=5; r++) {
+            if (mr == r.ToString()) { <option value="@r" selected>@r+</option>; } else { <option value="@r">@r+</option>; }
+          }
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label">From</label>
+        <input type="date" name="from" value="@Context.Request.Query["from"]" class="form-control" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label">To</label>
+        <input type="date" name="to" value="@Context.Request.Query["to"]" class="form-control" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label">Page size</label>
+        @{ var ps = Context.Request.Query["pageSize"].ToString(); }
+        <select name="pageSize" class="form-select">
+          @if (ps=="10" || string.IsNullOrEmpty(ps)) { <option value="10" selected>10</option>; } else { <option value="10">10</option>; }
+          @if (ps=="25") { <option value="25" selected>25</option>; } else { <option value="25">25</option>; }
+          @if (ps=="50") { <option value="50" selected>50</option>; } else { <option value="50">50</option>; }
+        </select>
+      </div>
+      <input type="hidden" name="sort" value="@sort" />
+      <input type="hidden" name="dir" value="@dir" />
+      <div class="col-6 col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Apply</button>
+      </div>
+      <div class="col-6 col-md-2 d-flex align-items-end">
+        <a asp-action="Reviews" class="btn btn-outline-secondary w-100">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No reviews match your filters.</div>
+}
+else
+{
+    <div class="list-group mb-3">
+        @foreach (var r in Model)
+        {
+            var item = r.Reservation?.Batch?.Item;
+            var buyer = r.Reservation?.Buyer;
+            string who = buyer?.Email ?? buyer?.UserName ?? "Buyer";
+            if (!string.IsNullOrWhiteSpace(who) && who.Contains("@"))
+            {
+                var parts = who.Split('@');
+                who = (parts[0].Length > 1 ? parts[0][0] + new string('*', Math.Max(0, parts[0].Length - 1)) : "*") + "@" + parts[1];
+            }
+            var created = r.CreatedAtUtc.ToLocalTime().ToString("g");
+            var rPct = Math.Clamp(r.Rating / 5.0 * 100.0, 0.0, 100.0).ToString("0.##");
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="fw-semibold">@item?.Name</div>
+                        <div class="text-muted small">by @who • @created</div>
+                    </div>
+                    <div>
+                        <span class="stars" style="position:relative; display:inline-block; line-height:1; font-size:1rem;">
+                            <span style="color:#ddd;">&#9734;&#9734;&#9734;&#9734;&#9734;</span>
+                            <span style="color:#f5c518; position:absolute; left:0; top:0; white-space:nowrap; overflow:hidden; width:@rPct%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                        </span>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(r.Comment))
+                {
+                    <div class="mt-2">@r.Comment</div>
+                }
+            </div>
+        }
+    </div>
+
+    <nav aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item @(page<=1?"disabled":null)">
+                <a class="page-link" href="@Url.Action("Reviews", new { 
+                    itemId = Context.Request.Query["itemId"], 
+                    minRating = Context.Request.Query["minRating"], 
+                    from = Context.Request.Query["from"], 
+                    to = Context.Request.Query["to"], 
+                    page = page-1, pageSize = pageSize, sort = sort, dir = dir })">Prev</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">@($"Page {page} of {pageCount}")</span></li>
+            <li class="page-item @(page>=pageCount?"disabled":null)">
+                <a class="page-link" href="@Url.Action("Reviews", new { 
+                    itemId = Context.Request.Query["itemId"], 
+                    minRating = Context.Request.Query["minRating"], 
+                    from = Context.Request.Query["from"], 
+                    to = Context.Request.Query["to"], 
+                    page = page+1, pageSize = pageSize, sort = sort, dir = dir })">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

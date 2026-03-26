@@ -1,0 +1,300 @@
+@model MinuteLeftMeals.Models.Batch
+@{
+    ViewData["Title"] = "Create New Batch - Set Up Time-Limited Deals";
+    var items = (IEnumerable<MinuteLeftMeals.Models.Item>)ViewBag.Items;
+    var catalogs = ViewBag.Catalogs as IEnumerable<MinuteLeftMeals.Models.Catalog> ?? Enumerable.Empty<MinuteLeftMeals.Models.Catalog>();
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-clock me-3"></i>Create New Batch
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Set up time-limited deals with dynamic pricing</p>
+    </div>
+</div>
+
+<!-- Create Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                @if (!items.Any())
+                {
+                    <!-- No Items Warning -->
+                    <div class="card border-warning animate-fade-in-up">
+                        <div class="card-body text-center p-5">
+                            <i class="fas fa-exclamation-triangle fa-4x text-warning mb-4"></i>
+                            <h3 class="text-warning mb-3">No Items Available</h3>
+                            <p class="text-muted mb-4">
+                                You need to create at least one food item before you can create a batch. 
+                                Items are the foundation of your batches.
+                            </p>
+                            <a href="@Url.Action("CreateItem", "Seller")" class="btn btn-primary btn-lg hover-lift">
+                                <i class="fas fa-plus me-2"></i>Create Your First Item
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card hover-lift animate-fade-in-up">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <div class="feature-icon me-3" style="background: var(--gradient-accent);">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                                <div>
+                                    <h4 class="mb-0">Batch Configuration</h4>
+                                    <small class="text-muted">Set up your time-limited deal with dynamic pricing</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <form method="post">
+                                @Html.AntiForgeryToken()
+                                
+                                @if (ViewData.ModelState.ErrorCount > 0)
+                                {
+                                    <div class="alert alert-danger animate-fade-in-up">
+                                        <i class="fas fa-exclamation-circle me-2"></i>
+                                        <div asp-validation-summary="All"></div>
+                                    </div>
+                                }
+                                
+                                <!-- Item Selection -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-8">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-utensils me-2 text-primary"></i>Select Item
+                                        </label>
+                                        <select class="form-select form-select-lg" asp-for="ItemId" required>
+                                            <option value="">Choose a food item for this batch</option>
+                                            @foreach (var i in items)
+                                            {
+                                                <option value="@i.Id">@i.Name (@i.Price.ToString("C"))</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="ItemId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-boxes me-2 text-success"></i>Quantity Available
+                                        </label>
+                                        <input class="form-control form-control-lg" asp-for="QuantityAvailable" type="number" min="1" placeholder="10" />
+                                        <span asp-validation-for="QuantityAvailable" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Catalog Selection -->
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-folder me-2 text-warning"></i>Catalog (Optional)
+                                    </label>
+                                    <select class="form-select" asp-for="CatalogId">
+                                        <option value="">No specific catalog</option>
+                                        @foreach (var c in catalogs)
+                                        {
+                                            <option value="@c.Id">@c.Name</option>
+                                        }
+                                    </select>
+                                    <small class="text-muted">Organize this batch under a specific catalog</small>
+                                </div>
+                                
+                                <!-- Timing Section -->
+                                <div class="card bg-light border-0 mb-4">
+                                    <div class="card-header bg-transparent">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-clock me-2 text-info"></i>Batch Timing
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">
+                                                    <i class="fas fa-play me-2 text-success"></i>Start Time
+                                                </label>
+                                                <input class="form-control" asp-for="StartTimeUtc" type="datetime-local" />
+                                                <span asp-validation-for="StartTimeUtc" class="text-danger small"></span>
+                                                <small class="text-muted">When the batch becomes available</small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">
+                                                    <i class="fas fa-stop me-2 text-danger"></i>End Time
+                                                </label>
+                                                <input class="form-control" asp-for="EndTimeUtc" type="datetime-local" />
+                                                <span asp-validation-for="EndTimeUtc" class="text-danger small"></span>
+                                                <small class="text-muted">When the batch expires</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pickup Window -->
+                                <div class="card bg-light border-0 mb-4">
+                                    <div class="card-header bg-transparent">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-hand-holding me-2 text-secondary"></i>Pickup Window
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">Pickup Start</label>
+                                                <input class="form-control" asp-for="PickupWindowStartUtc" type="datetime-local" />
+                                                <span asp-validation-for="PickupWindowStartUtc" class="text-danger small"></span>
+                                                <small class="text-muted">When customers can start picking up</small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">Pickup End</label>
+                                                <input class="form-control" asp-for="PickupWindowEndUtc" type="datetime-local" />
+                                                <span asp-validation-for="PickupWindowEndUtc" class="text-danger small"></span>
+                                                <small class="text-muted">Last chance for pickup</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Dynamic Pricing -->
+                                <div class="card bg-light border-0 mb-4">
+                                    <div class="card-header bg-transparent">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-chart-line me-2 text-warning"></i>Dynamic Pricing Strategy
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold">Initial Discount (%)</label>
+                                                <div class="input-group">
+                                                    <input class="form-control" asp-for="InitialDiscountPercent" type="number" step="0.01" min="0" max="0.99" placeholder="0.10" />
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                                <span asp-validation-for="InitialDiscountPercent" class="text-danger small"></span>
+                                                <small class="text-muted">Starting discount (e.g., 0.10 = 10%)</small>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold">Final Discount (%)</label>
+                                                <div class="input-group">
+                                                    <input class="form-control" asp-for="FinalDiscountPercent" type="number" step="0.01" min="0" max="0.99" placeholder="0.50" />
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                                <span asp-validation-for="FinalDiscountPercent" class="text-danger small"></span>
+                                                <small class="text-muted">Maximum discount (e.g., 0.50 = 50%)</small>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold">Interval (minutes)</label>
+                                                <input class="form-control" asp-for="IncreaseIntervalMinutes" type="number" min="1" step="1" placeholder="30" />
+                                                <span asp-validation-for="IncreaseIntervalMinutes" class="text-danger small"></span>
+                                                <small class="text-muted">How often discount increases</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <strong>How it works:</strong> The discount starts at the initial percentage and gradually increases 
+                                            toward the final percentage at random intervals, creating urgency for buyers.
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Tips -->
+                                <div class="alert alert-success mb-4">
+                                    <h6><i class="fas fa-lightbulb me-2"></i>Batch Success Tips</h6>
+                                    <ul class="mb-0 small">
+                                        <li>Set realistic pickup windows that work for your kitchen schedule</li>
+                                        <li>Start with moderate discounts (10-20%) and increase to 40-60%</li>
+                                        <li>Use shorter intervals (15-30 min) for higher urgency</li>
+                                        <li>Consider your food's shelf life when setting end times</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="@Url.Action("Batches")" class="btn btn-outline-secondary btn-lg hover-lift">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-success btn-lg hover-lift">
+                                        <i class="fas fa-save me-2"></i>Create Batch
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Set default values
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const oneHour = new Date(now.getTime() + 60 * 60 * 1000);
+            const twoHours = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+            const threeHours = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+            
+            // Helper function to format datetime-local
+            function formatDateTime(date) {
+                return date.toISOString().slice(0, 16);
+            }
+            
+            // Set default times if fields are empty
+            const startTime = document.querySelector('input[name="StartTimeUtc"]');
+            const endTime = document.querySelector('input[name="EndTimeUtc"]');
+            const pickupStart = document.querySelector('input[name="PickupWindowStartUtc"]');
+            const pickupEnd = document.querySelector('input[name="PickupWindowEndUtc"]');
+            
+            if (!startTime.value) startTime.value = formatDateTime(now);
+            if (!endTime.value) endTime.value = formatDateTime(twoHours);
+            if (!pickupStart.value) pickupStart.value = formatDateTime(oneHour);
+            if (!pickupEnd.value) pickupEnd.value = formatDateTime(threeHours);
+            
+            // Set default discount values
+            const initialDiscount = document.querySelector('input[name="InitialDiscountPercent"]');
+            const finalDiscount = document.querySelector('input[name="FinalDiscountPercent"]');
+            const interval = document.querySelector('input[name="IncreaseIntervalMinutes"]');
+            
+            if (!initialDiscount.value) initialDiscount.value = '0.10';
+            if (!finalDiscount.value) finalDiscount.value = '0.50';
+            if (!interval.value) interval.value = '30';
+        });
+        
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const itemId = document.querySelector('select[name="ItemId"]').value;
+            const quantity = document.querySelector('input[name="QuantityAvailable"]').value;
+            const startTime = new Date(document.querySelector('input[name="StartTimeUtc"]').value);
+            const endTime = new Date(document.querySelector('input[name="EndTimeUtc"]').value);
+            const initialDiscount = parseFloat(document.querySelector('input[name="InitialDiscountPercent"]').value);
+            const finalDiscount = parseFloat(document.querySelector('input[name="FinalDiscountPercent"]').value);
+            
+            if (!itemId) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please select an item for this batch.', 'warning');
+                return;
+            }
+            
+            if (!quantity || quantity < 1) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please enter a valid quantity (at least 1).', 'warning');
+                return;
+            }
+            
+            if (endTime <= startTime) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('End time must be after start time.', 'warning');
+                return;
+            }
+            
+            if (finalDiscount <= initialDiscount) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Final discount must be higher than initial discount.', 'warning');
+                return;
+            }
+        });
+    </script>
+}

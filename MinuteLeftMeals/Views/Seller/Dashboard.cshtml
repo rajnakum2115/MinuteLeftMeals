@@ -1,0 +1,165 @@
+@{
+    Layout = "~/Views/Shared/_SellerLayout.cshtml";
+    ViewData["Title"] = "Seller Dashboard - Business Overview";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-tachometer-alt me-3"></i>Dashboard
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Monitor your business performance and customer feedback</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card hover-lift animate-fade-in-up delay-1">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3 mx-auto" style="background: var(--gradient-primary);">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <h3 class="card-title mb-2 animate-pulse">@ViewBag.TotalOrders</h3>
+                        <p class="text-muted mb-0">Total Orders</p>
+                        <small class="text-success">
+                            <i class="fas fa-arrow-up me-1"></i>All time
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card hover-lift animate-fade-in-up delay-2">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3 mx-auto" style="background: var(--gradient-secondary);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3 class="card-title mb-2 animate-pulse">@ViewBag.PendingOrders</h3>
+                        <p class="text-muted mb-0">Pending Orders</p>
+                        <small class="text-warning">
+                            <i class="fas fa-hourglass-half me-1"></i>Awaiting action
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card hover-lift animate-fade-in-up delay-3">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3 mx-auto" style="background: var(--gradient-accent);">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <h3 class="card-title mb-2 animate-pulse">@(((decimal)ViewBag.TotalEarnings).ToString("C", new System.Globalization.CultureInfo("en-IN")))</h3>
+                        <p class="text-muted mb-0">Total Earnings</p>
+                        <small class="text-success">
+                            <i class="fas fa-chart-line me-1"></i>Net revenue
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card hover-lift animate-fade-in-up delay-4">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3 mx-auto" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <h3 class="card-title mb-2 animate-pulse">@(((decimal)ViewBag.TotalCommission).ToString("C", new System.Globalization.CultureInfo("en-IN")))</h3>
+                        <p class="text-muted mb-0">Platform Commission</p>
+                        <small class="text-info">
+                            <i class="fas fa-handshake me-1"></i>Platform fee
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <a asp-controller="Seller" asp-action="Items" class="btn btn-outline-primary w-100 hover-lift">
+                    <i class="fas fa-utensils me-2"></i>Manage Items
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Seller" asp-action="Batches" class="btn btn-outline-secondary w-100 hover-lift">
+                    <i class="fas fa-boxes me-2"></i>View Batches
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Seller" asp-action="Orders" class="btn btn-outline-success w-100 hover-lift">
+                    <i class="fas fa-list-alt me-2"></i>View Orders
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-controller="Seller" asp-action="Reviews" class="btn btn-outline-warning w-100 hover-lift">
+                    <i class="fas fa-star me-2"></i>Customer Reviews
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Reviews -->
+<section class="py-5">
+    <div class="container">
+        <div class="card animate-fade-in-up">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2 text-warning"></i>Recent Customer Reviews
+                    </h4>
+                    <a asp-controller="Seller" asp-action="Reviews" class="btn btn-outline-primary btn-sm hover-lift">
+                        <i class="fas fa-eye me-1"></i>View All
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.LatestReviews == null || ViewBag.LatestReviews.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Reviews Yet</h5>
+                        <p class="text-muted">Customer reviews will appear here once you start receiving feedback.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var r in ViewBag.LatestReviews)
+                        {
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-light hover-lift">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div class="star-rating">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="fas fa-star @(i <= r.Rating ? "text-warning" : "text-muted")"></i>
+                                                }
+                                            </div>
+                                            <small class="text-muted">@r.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy")</small>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(r.Comment))
+                                        {
+                                            <p class="mb-0 text-muted">"@r.Comment"</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="mb-0 text-muted fst-italic">No comment provided</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

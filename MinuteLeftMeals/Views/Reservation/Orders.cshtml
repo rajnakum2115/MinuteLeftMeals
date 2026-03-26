@@ -1,0 +1,282 @@
+@model MinuteLeftMeals.ViewModels.OrdersOverviewViewModel
+
+@{
+    ViewData["Title"] = "Orders Overview - Manage All Orders";
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+    TimeZoneInfo istZone;
+    try
+    {
+        istZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"); // Windows
+    }
+    catch
+    {
+        istZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata"); // macOS/Linux
+    }
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-clipboard-list me-3"></i>Orders Overview
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Manage and track all your food orders</p>
+    </div>
+</div>
+
+<!-- Orders Tabs -->
+<section class="py-5">
+    <div class="container">
+        <div class="card hover-lift animate-fade-in-up">
+            <div class="card-header">
+                <ul class="nav nav-pills card-header-pills" id="ordersTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="active-orders-tab" data-bs-toggle="tab" data-bs-target="#active-orders" type="button" role="tab">
+                            <i class="fas fa-clock me-2"></i>Active Orders
+                            @if (Model.Active.Any())
+                            {
+                                <span class="badge bg-primary ms-2">@Model.Active.Count()</span>
+                            }
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="past-orders-tab" data-bs-toggle="tab" data-bs-target="#past-orders" type="button" role="tab">
+                            <i class="fas fa-history me-2"></i>Past Orders
+                            @if (Model.Past.Any())
+                            {
+                                <span class="badge bg-secondary ms-2">@Model.Past.Count()</span>
+                            }
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="ordersTabContent">
+
+                    <!-- Active Orders Tab -->
+                    <div class="tab-pane fade show active" id="active-orders" role="tabpanel">
+                        @if (!Model.Active.Any())
+                        {
+                            <div class="text-center py-5">
+                                <div class="mb-4">
+                                    <i class="fas fa-clock fa-4x text-muted"></i>
+                                </div>
+                                <h4 class="text-muted mb-3">No Active Orders</h4>
+                                <p class="text-muted mb-4">You don't have any active orders at the moment.</p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="row g-4">
+                                @foreach (var r in Model.Active)
+                                {
+                                    var expiryIst = r.ReadyMarkedAtUtc.HasValue
+                                        ? TimeZoneInfo.ConvertTimeFromUtc(r.ReadyMarkedAtUtc.Value, istZone).AddMinutes(30)
+                                        : (DateTime?)null;
+
+                                    <div class="col-lg-6">
+                                        <div class="card h-100 hover-lift active-order-card">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0">Order #@r.Id</h6>
+                                                    <span class="badge bg-@(r.Status.ToString() == "PendingPickup" ? "success" : "warning") fs-6">
+                                                        @r.Status
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-3 mb-3">
+                                                    <div class="col-12">
+                                                        <h5 class="mb-1">@r.Batch.Item.Name</h5>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-user me-1"></i>@(r.Buyer?.DisplayName ?? r.Buyer?.Email)
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row g-3 mb-3">
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-shopping-basket text-primary mb-1"></i>
+                                                            <div class="fw-bold">@r.Quantity</div>
+                                                            <small class="text-muted">Quantity</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-rupee-sign text-success mb-1"></i>
+                                                            <div class="fw-bold">@r.UnitPriceAtReservation.ToString("C")</div>
+                                                            <small class="text-muted">Per Item</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-receipt text-info mb-1"></i>
+                                                            <div class="fw-bold">@((r.UnitPriceAtReservation * r.Quantity).ToString("C"))</div>
+                                                            <small class="text-muted">Total</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                @if (expiryIst.HasValue)
+                                                {
+                                                    <div class="text-center">
+                                                        <div class="countdown-container">
+                                                            <span class="badge bg-dark countdown fs-6 px-3 py-2" 
+                                                                  data-status="@r.Status" 
+                                                                  data-expiry="@expiryIst.Value.ToString("o")">
+                                                                <i class="fas fa-hourglass-half me-1"></i>--:--
+                                                            </span>
+                                                            <div class="small text-muted mt-1">Time remaining</div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Past Orders Tab -->
+                    <div class="tab-pane fade" id="past-orders" role="tabpanel">
+                        @if (!Model.Past.Any())
+                        {
+                            <div class="text-center py-5">
+                                <div class="mb-4">
+                                    <i class="fas fa-history fa-4x text-muted"></i>
+                                </div>
+                                <h4 class="text-muted mb-3">No Past Orders</h4>
+                                <p class="text-muted mb-4">Your completed and expired orders will appear here.</p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="row g-4">
+                                @foreach (var r in Model.Past)
+                                {
+                                    <div class="col-lg-6">
+                                        <div class="card h-100 hover-lift past-order-card">
+                                            <div class="card-header">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0">Order #@r.Id</h6>
+                                                    <span class="badge bg-@(r.Status.ToString() == "Completed" ? "success" : "danger") fs-6">
+                                                        @r.Status
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-3 mb-3">
+                                                    <div class="col-12">
+                                                        <h5 class="mb-1">@r.Batch.Item.Name</h5>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-user me-1"></i>@(r.Buyer?.DisplayName ?? r.Buyer?.Email)
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row g-3 mb-3">
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-shopping-basket text-primary mb-1"></i>
+                                                            <div class="fw-bold">@r.Quantity</div>
+                                                            <small class="text-muted">Quantity</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-rupee-sign text-success mb-1"></i>
+                                                            <div class="fw-bold">@r.UnitPriceAtReservation.ToString("C")</div>
+                                                            <small class="text-muted">Per Item</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="text-center p-2 bg-light rounded">
+                                                            <i class="fas fa-receipt text-info mb-1"></i>
+                                                            <div class="fw-bold">@((r.UnitPriceAtReservation * r.Quantity).ToString("C"))</div>
+                                                            <small class="text-muted">Total</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                @if (r.ReadyMarkedAtUtc.HasValue)
+                                                {
+                                                    <div class="alert alert-light py-2">
+                                                        <small>
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            <strong>Ready at:</strong> @TimeZoneInfo.ConvertTimeFromUtc(r.ReadyMarkedAtUtc.Value, istZone).ToString("MMM dd, yyyy HH:mm")
+                                                        </small>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .active-order-card, .past-order-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+        
+        .active-order-card:hover, .past-order-card:hover {
+            border-color: var(--bs-primary);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .countdown-container {
+            position: relative;
+        }
+        
+        .countdown {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem !important;
+            min-width: 80px;
+            display: inline-block;
+        }
+        
+        .past-order-card {
+            opacity: 0.9;
+        }
+        
+        .past-order-card:hover {
+            opacity: 1;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function updateCountdowns() {
+            const now = new Date();
+            document.querySelectorAll(".countdown").forEach(el => {
+                const expiry = new Date(el.dataset.expiry);
+                const diffMs = expiry - now;
+
+                if (diffMs <= 0) {
+                    el.innerHTML = '<i class="fas fa-times me-1"></i>Expired';
+                    el.className = "badge bg-danger fs-6 px-3 py-2";
+                } else {
+                    const mins = Math.floor(diffMs / 60000);
+                    const secs = Math.floor((diffMs % 60000) / 1000);
+                    el.innerHTML = `<i class="fas fa-hourglass-half me-1"></i>${mins}:${secs.toString().padStart(2, "0")}`;
+                }
+            });
+        }
+
+        setInterval(updateCountdowns, 1000);
+        updateCountdowns();
+    </script>
+}

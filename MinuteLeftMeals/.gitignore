@@ -1,0 +1,38 @@
+# Build
+bin/
+obj/
+# User-specific
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Rider/VS Code temp
+.vs/
+*.psess
+*.vsp
+*.vspx
+
+# Publish output
+**/wwwroot/lib/
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets (do not commit local secrets)
+secrets.json
+UserSecrets/
+
+# Images generated
+wwwroot/uploads/

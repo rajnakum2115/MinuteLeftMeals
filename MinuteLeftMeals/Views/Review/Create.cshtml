@@ -1,0 +1,165 @@
+@model MinuteLeftMeals.Models.Review
+@{
+    ViewData["Title"] = "Write a Review - Share Your Experience";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-star me-3"></i>Write a Review
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Share your experience and help other food lovers</p>
+    </div>
+</div>
+
+<!-- Review Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header text-center">
+                        <div class="feature-icon mx-auto mb-3" style="background: var(--gradient-secondary);">
+                            <i class="fas fa-comment-alt"></i>
+                        </div>
+                        <h4 class="mb-0">Rate Your Experience</h4>
+                        <p class="text-muted mb-0">Your feedback helps improve our platform</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-controller="Reservation" asp-action="Review" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ReservationId" />
+                            
+                            <!-- Rating Section -->
+                            <div class="mb-5">
+                                <label class="form-label fw-bold mb-3">
+                                    <i class="fas fa-star me-2 text-warning"></i>Overall Rating
+                                </label>
+                                <div class="text-center mb-3">
+                                    <div class="star-rating justify-content-center">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            var isChecked = (Model?.Rating ?? 5) == i;
+
+                                            if (isChecked)
+                                            {
+                                                <input type="radio"
+                                                       class="btn-check"
+                                                       asp-for="Rating"
+                                                       value="@i"
+                                                       id="star-@i"
+                                                       autocomplete="off"
+                                                       checked="checked" />
+                                            }
+                                            else
+                                            {
+                                                <input type="radio"
+                                                       class="btn-check"
+                                                       asp-for="Rating"
+                                                       value="@i"
+                                                       id="star-@i"
+                                                       autocomplete="off" />
+                                            }
+
+                                            <label class="btn btn-outline-warning hover-lift" for="star-@i">
+                                                <i class="fas fa-star fa-2x"></i>
+                                            </label>
+                                        }
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">Click the stars to rate from 1 to 5</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Comment Section -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2 text-primary"></i>Your Review
+                                </label>
+                                <textarea class="form-control form-control-lg" asp-for="Comment" rows="5" 
+                                          placeholder="Tell us about your experience... How was the food quality? Was the pickup smooth? Would you recommend this to others?"></textarea>
+                                <small class="text-muted">Optional: Share details about food quality, service, and overall experience</small>
+                            </div>
+                            
+                            <!-- Guidelines -->
+                            <div class="alert alert-info mb-4">
+                                <h6><i class="fas fa-lightbulb me-2"></i>Review Guidelines</h6>
+                                <ul class="mb-0 small">
+                                    <li>Be honest and constructive in your feedback</li>
+                                    <li>Focus on the food quality and service experience</li>
+                                    <li>Help other customers make informed decisions</li>
+                                    <li>Keep your review respectful and appropriate</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Submit Buttons -->
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-success btn-lg hover-lift" type="submit">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Review
+                                </button>
+                                <a class="btn btn-outline-secondary hover-lift" href="@Url.Action("Details","Reservation", new { id = Model?.ReservationId ?? 0 })">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Reservation
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Thank You Message -->
+                <div class="text-center mt-4 animate-fade-in-up delay-1">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <i class="fas fa-heart text-danger fa-2x mb-2"></i>
+                            <h6>Thank You!</h6>
+                            <small class="text-muted">Your review helps us improve and assists other food lovers in making great choices.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Enhanced star rating interaction
+        document.querySelectorAll('.star-rating input[type="radio"]').forEach((radio, index) => {
+            radio.addEventListener('change', function() {
+                const ratingValue = this.value;
+                const labels = document.querySelectorAll('.star-rating label');
+                
+                // Update visual feedback
+                labels.forEach((label, i) => {
+                    if (i < ratingValue) {
+                        label.classList.add('btn-warning');
+                        label.classList.remove('btn-outline-warning');
+                    } else {
+                        label.classList.add('btn-outline-warning');
+                        label.classList.remove('btn-warning');
+                    }
+                });
+                
+                // Show rating text
+                const ratingTexts = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+                const ratingText = ratingTexts[ratingValue - 1];
+                
+                // Create or update rating feedback
+                let feedback = document.querySelector('.rating-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'rating-feedback text-center mt-2';
+                    document.querySelector('.star-rating').parentNode.appendChild(feedback);
+                }
+                feedback.innerHTML = `<strong class="text-warning">${ratingText}</strong> (${ratingValue}/5 stars)`;
+            });
+        });
+        
+        // Trigger initial state
+        const checkedRadio = document.querySelector('.star-rating input[type="radio"]:checked');
+        if (checkedRadio) {
+            checkedRadio.dispatchEvent(new Event('change'));
+        }
+    </script>
+}

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MinuteLeftMeals Buyer</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MinuteLeftMeals.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-light border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="BuyerPortal" asp-action="Index">
+                    <i class="fas fa-utensils me-2 text-primary"></i>
+                    <span>MinuteLeftMeals • Buyers</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#buyerNav" aria-controls="buyerNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="buyerNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center" asp-controller="Buyer" asp-action="Sellers">
+                                <i class="fas fa-store me-2"></i>
+                                Restaurants
+                            </a>
+                        </li>
+                        @if (User.IsInRole("Buyer"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center" asp-controller="Buyer" asp-action="Location">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    My Location
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center" asp-controller="Reservation" asp-action="MyOrders">
+                                    <i class="fas fa-receipt me-2"></i>
+                                    View Orders
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            @{ var cartCount = Context.Session.GetCart().Items.Sum(i => i.Quantity); }
+                            <a class="nav-link position-relative d-flex align-items-center" asp-controller="Cart" asp-action="Index">
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                Cart
+                                @if (cartCount > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center" asp-controller="SellerPortal" asp-action="Index">
+                                <i class="fas fa-exchange-alt me-2"></i>
+                                Seller Site
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center profile-dropdown-toggle" href="#" id="buyerProfileMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="profile-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-2" style="width:36px;height:36px; font-weight:600; box-shadow: 0 2px 8px rgba(0,123,255,0.3);">
+                                        @User.Identity!.Name?.Substring(0,1).ToUpper()
+                                    </span>
+                                    <span class="d-none d-md-inline text-dark">@User.Identity!.Name</span>
+                                    <i class="fas fa-chevron-down ms-1" style="font-size: 0.8rem; transition: transform 0.2s;"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end profile-dropdown-menu shadow-lg" aria-labelledby="buyerProfileMenu" style="min-width: 280px; border: none; border-radius: 12px; padding: 0; margin-top: 8px;">
+                                    <li class="dropdown-header bg-light rounded-top" style="padding: 16px 20px; border-bottom: 1px solid #e9ecef;">
+                                        <div class="d-flex align-items-center">
+                                            <span class="profile-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-3" style="width:48px;height:48px; font-weight:600;">
+                                                @User.Identity!.Name?.Substring(0,1).ToUpper()
+                                            </span>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">@User.Identity!.Name</h6>
+                                                <small class="text-muted">Buyer Account</small>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li><a class="dropdown-item py-3 px-4 d-flex align-items-center" asp-controller="BuyerAccount" asp-action="Profile">
+                                        <i class="fas fa-user-edit me-3 text-primary" style="width: 20px;"></i>
+                                        <div>
+                                            <div class="fw-medium">Edit Profile</div>
+                                            <small class="text-muted">Update your personal information</small>
+                                        </div>
+                                    </a></li>
+                                    @if (User.IsInRole("Buyer"))
+                                    {
+                                        <li><a class="dropdown-item py-3 px-4 d-flex align-items-center" asp-controller="Reservation" asp-action="History">
+                                            <i class="fas fa-history me-3 text-success" style="width: 20px;"></i>
+                                            <div>
+                                                <div class="fw-medium">Order History</div>
+                                                <small class="text-muted">View your past orders</small>
+                                            </div>
+                                        </a></li>
+                                        <li><a class="dropdown-item py-3 px-4 d-flex align-items-center" asp-controller="Reservation" asp-action="Orders">
+                                            <i class="fas fa-shopping-bag me-3 text-info" style="width: 20px;"></i>
+                                            <div>
+                                                <div class="fw-medium">All Orders</div>
+                                                <small class="text-muted">Manage all your orders</small>
+                                            </div>
+                                        </a></li>
+                                    }
+                                    <li><hr class="dropdown-divider my-2" /></li>
+                                    <li class="px-4 py-2">
+                                        <form asp-controller="BuyerAccount" asp-action="Logout" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center py-2">
+                                                <i class="fas fa-sign-out-alt me-2"></i>
+                                                Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center" asp-controller="BuyerAccount" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center" asp-controller="BuyerAccount" asp-action="Register">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Register
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <!-- Toast container -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080">
+        <div id="toast-stack"></div>
+    </div>
+    <footer class="border-top footer text-muted bg-light mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-utensils me-2"></i>
+                        MinuteLeftMeals
+                    </h5>
+                    <p class="mb-2">Connecting food lovers with last-minute meal deals while reducing food waste.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-muted"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-muted"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <h6 class="fw-bold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="@Url.Action("Index", "Home")" class="text-muted text-decoration-none"><i class="fas fa-home me-2"></i>Home</a></li>
+                        <li class="mb-2"><a href="@Url.Action("Sellers", "Buyer")" class="text-muted text-decoration-none"><i class="fas fa-store me-2"></i>Restaurants</a></li>
+                        <li class="mb-2"><a href="@Url.Action("Index", "Cart")" class="text-muted text-decoration-none"><i class="fas fa-shopping-cart me-2"></i>Cart</a></li>
+                        <li class="mb-2"><a href="@Url.Action("Index", "SellerPortal")" class="text-muted text-decoration-none"><i class="fas fa-exchange-alt me-2"></i>Seller Portal</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <h6 class="fw-bold mb-3">Support</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none"><i class="fas fa-question-circle me-2"></i>Help Center</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none"><i class="fas fa-envelope me-2"></i>Contact Us</a></li>
+                        <li class="mb-2"><a href="@Url.Action("Privacy", "Home")" class="text-muted text-decoration-none"><i class="fas fa-shield-alt me-2"></i>Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none"><i class="fas fa-file-contract me-2"></i>Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <h6 class="fw-bold mb-3">Stay Updated</h6>
+                    <p class="small text-muted mb-3">Get notified about the latest deals and offers</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Enter email">
+                        <button class="btn btn-primary" type="button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span>&copy; 2025 MinuteLeftMeals. All rights reserved.</span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <small class="text-muted">Made with <i class="fas fa-heart text-danger"></i> for food lovers</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Hidden elements for client-side geo persistence -->
+    <div id="geo-save-url" data-url="@Url.Action("SaveLocation", "Buyer")" hidden></div>
+    <form id="af-token" method="post" hidden>
+        @Html.AntiForgeryToken()
+    </form>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+      (function(){
+        try {
+          var base = document.title.replace(/\s*\(\d+\)\s*$/, '');
+          var count = @((Context.Session.GetCart()?.Items?.Sum(i => i.Quantity) ?? 0));
+          if (count > 0) document.title = '(' + count + ') ' + base; else document.title = base;
+        } catch(e) {}
+      })();
+
+      // Simple toast helper
+      window.showToast = function(message, variant){
+        variant = variant || 'primary';
+        var id = 't' + Date.now() + Math.floor(Math.random()*1000);
+        var el = document.createElement('div');
+        el.className = 'toast align-items-center text-bg-' + variant + ' border-0 mb-2';
+        el.id = id;
+        el.role = 'alert';
+        el.ariaLive = 'assertive';
+        el.ariaAtomic = 'true';
+        el.innerHTML = '<div class="d-flex"><div class="toast-body">'+ message +'</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+        document.getElementById('toast-stack').appendChild(el);
+        var t = new bootstrap.Toast(el, { delay: 4000 });
+        t.show();
+        el.addEventListener('hidden.bs.toast', function(){ el.remove(); });
+      }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

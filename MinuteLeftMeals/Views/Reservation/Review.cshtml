@@ -1,0 +1,80 @@
+@model MinuteLeftMeals.Models.Review
+@{
+    ViewData["Title"] = "Write a Review";
+    var res = ViewBag.Reservation as MinuteLeftMeals.Models.Reservation;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-star me-3"></i>Write a Review
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Share your experience with this order</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-wrapper animate-fade-in-up">
+        @if (res != null)
+        {
+            <div class="card mb-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold"><i class="fas fa-utensils me-2"></i>@res.Batch.Item.Name</div>
+                        <div class="text-muted"><i class="fas fa-store me-1"></i>@res.Batch.Seller.BusinessName</div>
+                    </div>
+                    <div>
+                        <span class="badge bg-secondary me-2">Qty: @res.Quantity</span>
+                        <span class="badge bg-primary">@res.UnitPriceAtReservation.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-pen me-2"></i>Your Review</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Review" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="reservationId" value="@Model.ReservationId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Rating</label>
+                        <div class="star-rating">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <input type="radio" class="btn-check" name="rating" value="@i" id="star-@i" @(Model.Rating==i?"checked":null) autocomplete="off" />
+                                <label class="btn btn-outline-warning hover-lift" for="star-@i">
+                                    <i class="fas fa-star"></i>
+                                </label>
+                            }
+                        </div>
+                        <small class="text-muted">Click to rate from 1 to 5 stars</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Comment</label>
+                        <textarea name="comment" class="form-control" rows="4" placeholder="Share details about food quality, service, pickup experience...">@Model.Comment</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Review
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.ReservationId" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Reservation
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Intentionally no polling here to keep typing uninterrupted.
+    </script>
+}

@@ -1,0 +1,254 @@
+@model List<MinuteLeftMeals.Models.Reservation>
+@{
+    ViewData["Title"] = "Order History - Your Past Orders";
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-history me-3"></i>Order History
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Track and review your past food orders</p>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="card hover-lift animate-fade-in-up">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2 text-primary"></i>Filter Your Orders
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <!-- Restaurant Filter -->
+                    <div class="col-12 col-lg-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-store me-1 text-primary"></i>Restaurant
+                        </label>
+                        <input type="text" name="seller" value="@Context.Request.Query["seller"]" 
+                               class="form-control" placeholder="Search by restaurant name" />
+                    </div>
+                    
+                    <!-- Date Range -->
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar me-1 text-success"></i>From Date
+                        </label>
+                        <input type="date" name="from" value="@Context.Request.Query["from"]" class="form-control" />
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar me-1 text-success"></i>To Date
+                        </label>
+                        <input type="date" name="to" value="@Context.Request.Query["to"]" class="form-control" />
+                    </div>
+                    
+                    <!-- Status Filter -->
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-flag me-1 text-warning"></i>Status
+                        </label>
+                        <select name="status" class="form-select">
+                            @{
+                                var st = Context.Request.Query["status"].ToString();
+                                bool selAll = string.IsNullOrEmpty(st);
+                                bool selC = st == "Completed";
+                                bool selE = st == "Expired";
+                                bool selP = st == "PendingPickup";
+                            }
+                            @if (selAll) { <option value="" selected>All Orders</option> } else { <option value="">All Orders</option> }
+                            @if (selC) { <option value="Completed" selected>Completed</option> } else { <option value="Completed">Completed</option> }
+                            @if (selE) { <option value="Expired" selected>Expired</option> } else { <option value="Expired">Expired</option> }
+                            @if (selP) { <option value="PendingPickup" selected>Pending Pickup</option> } else { <option value="PendingPickup">Pending Pickup</option> }
+                        </select>
+                    </div>
+                    
+                    <!-- Page Size -->
+                    <div class="col-6 col-lg-1">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-list me-1 text-info"></i>Show
+                        </label>
+                        <select name="pageSize" class="form-select">
+                            @{
+                                var ps = Context.Request.Query["pageSize"].ToString();
+                                bool s10 = ps == "10" || string.IsNullOrEmpty(ps);
+                                bool s25 = ps == "25";
+                                bool s50 = ps == "50";
+                            }
+                            @if (s10) { <option value="10" selected>10</option> } else { <option value="10">10</option> }
+                            @if (s25) { <option value="25" selected>25</option> } else { <option value="25">25</option> }
+                            @if (s50) { <option value="50" selected>50</option> } else { <option value="50">50</option> }
+                        </select>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="col-12 col-lg-2">
+                        <label class="form-label fw-bold d-block">&nbsp;</label>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary hover-lift">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                            <a asp-action="History" class="btn btn-outline-secondary hover-lift">
+                                <i class="fas fa-undo me-1"></i>Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Orders Section -->
+<section class="py-5">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 animate-fade-in-up">
+                <div class="mb-4">
+                    <i class="fas fa-receipt fa-4x text-muted"></i>
+                </div>
+                <h3 class="text-muted mb-3">No Orders Found</h3>
+                <p class="text-muted mb-4">
+                    No orders match your current filters. Try adjusting your search criteria or place your first order!
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+
+                    <a asp-action="History" class="btn btn-outline-secondary hover-lift">
+                        <i class="fas fa-refresh me-2"></i>Clear Filters
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Pagination -->
+            @await Html.PartialAsync("_HistoryPager", Model)
+            
+            <!-- Orders Cards -->
+            <div class="row g-4 mt-2">
+                @foreach (var r in Model)
+                {
+                    <div class="col-lg-6">
+                        <div class="card h-100 hover-lift animate-fade-in-up order-card">
+                            <div class="card-body">
+                                <!-- Order Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="mb-1">@r.Batch.Item.Name</h5>
+                                        <small class="text-muted">
+                                            <i class="fas fa-store me-1"></i>@r.Batch.Seller.BusinessName
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-@(r.Status == MinuteLeftMeals.Models.ReservationStatus.Completed ? "success" : (r.Status == MinuteLeftMeals.Models.ReservationStatus.Expired ? "danger" : "warning")) fs-6">
+                                        @if (r.Status == MinuteLeftMeals.Models.ReservationStatus.Completed)
+                                        {
+                                            <i class="fas fa-check-circle me-1"></i>
+                                        }
+                                        else if (r.Status == MinuteLeftMeals.Models.ReservationStatus.Expired)
+                                        {
+                                            <i class="fas fa-times-circle me-1"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-clock me-1"></i>
+                                        }
+                                        @r.Status
+                                    </span>
+                                </div>
+                                
+                                <!-- Order Details -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-shopping-basket text-primary mb-1"></i>
+                                            <div class="fw-bold">@r.Quantity</div>
+                                            <small class="text-muted">Quantity</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-rupee-sign text-success mb-1"></i>
+                                            <div class="fw-bold">@r.UnitPriceAtReservation.ToString("C")</div>
+                                            <small class="text-muted">Per Item</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center p-2 bg-light rounded">
+                                            <i class="fas fa-receipt text-info mb-1"></i>
+                                            <div class="fw-bold">@((r.UnitPriceAtReservation * r.Quantity).ToString("C"))</div>
+                                            <small class="text-muted">Total</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Order Date -->
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Ordered on @r.ReservedAtUtc.ToLocalTime().ToString("MMM dd, yyyy 'at' HH:mm")
+                                    </small>
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a class="btn btn-outline-primary btn-sm hover-lift" asp-action="Details" asp-route-id="@r.Id">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                    
+                                    <a target="_blank" rel="noopener" 
+                                       href="https://www.google.com/maps/search/?api=1&query=@r.Batch.Seller.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture),@r.Batch.Seller.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                       class="btn btn-outline-secondary btn-sm hover-lift">
+                                        <i class="fas fa-map-marker-alt me-1"></i>View Location
+                                    </a>
+                                    
+                                    @{
+                                        var reviewed = ((IEnumerable<int>)ViewBag.ReviewedIds ?? Enumerable.Empty<int>()).Contains(r.Id);
+                                        var canReview = r.Status != MinuteLeftMeals.Models.ReservationStatus.PendingPickup;
+                                    }
+                                    @if (canReview)
+                                    {
+                                        <a class="btn @(reviewed ? "btn-outline-secondary" : "btn-outline-success") btn-sm hover-lift" 
+                                           asp-action="Details" asp-route-id="@r.Id">
+                                            <i class="fas fa-star me-1"></i>
+                                            @(reviewed ? "Edit Review" : "Rate Order")
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <!-- Bottom Pagination -->
+            <div class="mt-4">
+                @await Html.PartialAsync("_HistoryPager", Model)
+            </div>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .order-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+        
+        .order-card:hover {
+            border-color: var(--bs-primary);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .order-card .badge {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+    </style>
+}

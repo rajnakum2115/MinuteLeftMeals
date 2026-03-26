@@ -1,0 +1,116 @@
+@model MinuteLeftMeals.ViewModels.RegisterViewModel
+@{
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+    ViewData["Title"] = "My Location - Update Your Address";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-map-marker-alt me-3"></i>My Location
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Update your address to find nearby food deals</p>
+    </div>
+</div>
+
+<!-- Location Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                @if (TempData["LocationSaved"] != null)
+                {
+                    <div class="alert alert-success animate-fade-in-up mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Location saved successfully! You'll now see food deals from nearby restaurants.
+                    </div>
+                }
+                
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="feature-icon me-3" style="background: var(--gradient-primary);">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Update Your Address</h4>
+                                <small class="text-muted">Help us find the best food deals near you</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="UpdateLocation" method="post">
+                            @Html.AntiForgeryToken()
+                            
+                            <!-- Address Picker Section -->
+                            <div class="mb-4">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Why we need your location:</strong> We use your address to show you food deals from restaurants in your area and calculate accurate delivery distances.
+                                </div>
+                            </div>
+                            
+                            @await Html.PartialAsync("~/Views/Shared/_AddressPicker.cshtml", Model)
+                            
+                            <!-- Benefits Section -->
+                            <div class="mt-4 mb-4">
+                                <div class="row g-3">
+                                    <div class="col-md-4 text-center">
+                                        <div class="p-3">
+                                            <i class="fas fa-search-location fa-2x text-primary mb-2"></i>
+                                            <h6>Find Nearby Deals</h6>
+                                            <small class="text-muted">Discover food deals from restaurants in your area</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="p-3">
+                                            <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                                            <h6>Faster Delivery</h6>
+                                            <small class="text-muted">Get accurate delivery times and pickup options</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="p-3">
+                                            <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                                            <h6>Personalized Experience</h6>
+                                            <small class="text-muted">See recommendations based on your location</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a class="btn btn-outline-secondary btn-lg hover-lift" asp-action="Sellers">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Restaurants
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg hover-lift">
+                                    <i class="fas fa-save me-2"></i>Save Location
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Privacy Note -->
+                <div class="text-center mt-4 animate-fade-in-up delay-1">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <i class="fas fa-shield-alt text-success fa-2x mb-2"></i>
+                            <h6>Your Privacy Matters</h6>
+                            <small class="text-muted">
+                                We only use your location to show nearby restaurants and calculate delivery distances. 
+                                Your address is never shared with third parties.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/address-picker.js"></script>
+}

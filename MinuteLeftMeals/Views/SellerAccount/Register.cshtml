@@ -1,0 +1,161 @@
+@model MinuteLeftMeals.ViewModels.RegisterViewModel
+@{ 
+    Layout = "~/Views/Shared/_SellerLayout.cshtml";
+    ViewData["Title"] = "Seller Registration - Join Our Platform";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-store me-3"></i>Create Seller Account
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Join our platform and start selling your surplus food</p>
+    </div>
+</div>
+
+<!-- Registration Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header text-center">
+                        <div class="feature-icon mx-auto mb-3" style="background: var(--gradient-secondary);">
+                            <i class="fas fa-store-alt"></i>
+                        </div>
+                        <h4 class="mb-0">Business Registration</h4>
+                        <p class="text-muted mb-0">Start reducing waste and increasing profits today</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            @Html.AntiForgeryToken()
+                            
+                            @if (ViewData.ModelState.ErrorCount > 0)
+                            {
+                                <div class="alert alert-danger animate-fade-in-up">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <div asp-validation-summary="All"></div>
+                                </div>
+                            }
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-building me-2 text-secondary"></i>Business Name
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="DisplayName" placeholder="Enter your business name" />
+                                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-envelope me-2 text-secondary"></i>Email Address
+                                    </label>
+                                    <input class="form-control form-control-lg" asp-for="Email" placeholder="Enter your email address" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-phone me-2 text-secondary"></i>Phone Number
+                                    </label>
+                                    <input class="form-control form-control-lg" asp-for="Phone" placeholder="10-digit phone number" />
+                                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-lock me-2 text-secondary"></i>Password
+                                    </label>
+                                    <div class="position-relative">
+                                        <input class="form-control form-control-lg" asp-for="Password" type="password" placeholder="Create a strong password" />
+                                        <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y" onclick="togglePassword('Password')">
+                                            <i class="fas fa-eye" id="toggleIconPassword"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="Password" class="text-danger small"></span>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-lock me-2 text-secondary"></i>Confirm Password
+                                    </label>
+                                    <div class="position-relative">
+                                        <input class="form-control form-control-lg" asp-for="ConfirmPassword" type="password" placeholder="Confirm your password" />
+                                        <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y" onclick="togglePassword('ConfirmPassword')">
+                                            <i class="fas fa-eye" id="toggleIconConfirmPassword"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Address Section -->
+                            <div class="card bg-light border-0 mb-4">
+                                <div class="card-header bg-transparent">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-map-marker-alt me-2 text-secondary"></i>Business Location
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    @await Html.PartialAsync("~/Views/Shared/_AddressPicker.cshtml", Model)
+                                    <div class="alert alert-info mt-3">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Location helps buyers find you in geo searches. You can update it later from your seller settings.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-4">
+                                <button class="btn btn-success btn-lg hover-lift" type="submit">
+                                    <i class="fas fa-store-alt me-2"></i>Create Seller Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Alternative Actions -->
+                <div class="text-center mt-4 animate-fade-in-up delay-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="mb-3">Need a buyer account instead?</h6>
+                            <a class="btn btn-outline-primary hover-lift" asp-controller="BuyerAccount" asp-action="Register">
+                                <i class="fas fa-user-plus me-2"></i>Create Buyer Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Back to Portal -->
+                <div class="text-center mt-3 animate-fade-in-up delay-2">
+                    <a class="btn btn-link" asp-controller="SellerPortal" asp-action="Index">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Seller Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/address-picker.js"></script>
+    <script>
+        function togglePassword(fieldName) {
+            const passwordInput = document.querySelector(`input[name="${fieldName}"]`);
+            const toggleIcon = document.getElementById(`toggleIcon${fieldName}`);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
+}

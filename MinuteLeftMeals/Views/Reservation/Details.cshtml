@@ -1,0 +1,380 @@
+@model MinuteLeftMeals.Models.Reservation
+@{
+    ViewData["Title"] = "Reservation Details";
+    TimeZoneInfo istZone;
+    try
+    {
+        istZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"); // Windows
+    }
+    catch
+    {
+        istZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata"); // macOS/Linux
+    }
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-receipt me-3"></i>Reservation Details
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Track your order and manage pickup</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="content-wrapper animate-fade-in-up">
+        <!-- Reservation Header -->
+        <div class="reservation-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3 class="mb-1">
+                        <i class="fas fa-utensils me-2"></i>@Model.Batch.Item.Name
+                    </h3>
+                    <p class="mb-0 opacity-75">
+                        <i class="fas fa-store me-1"></i>@Model.Batch.Seller.BusinessName
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="status-indicator @(Model.ReadyForPickup ? "status-ready" : "status-waiting")">
+                        <i class="fas @(Model.ReadyForPickup ? "fa-check-circle" : "fa-clock") me-2"></i>
+                        <span id="statusText">
+                            @(Model.ReadyForPickup ? "Ready for pickup" : "Waiting for seller")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Information Grid -->
+        <div class="info-grid">
+            <div class="info-item animate-fade-in-left delay-1">
+                <div class="info-label">
+                    <i class="fas fa-shopping-basket me-2 text-primary"></i>Quantity:
+                </div>
+                <div class="info-value">@Model.Quantity</div>
+            </div>
+            
+            <div class="info-item animate-fade-in-left delay-2">
+                <div class="info-label">
+                    <i class="fas fa-tag me-2 text-primary"></i>Unit Price:
+                </div>
+                <div class="info-value fw-bold">@Model.UnitPriceAtReservation.ToString("C")</div>
+            </div>
+            
+            <div class="info-item animate-fade-in-left delay-3">
+                <div class="info-label">
+                    <i class="fas fa-clock me-2 text-primary"></i>Pickup Window:
+                </div>
+                <div class="info-value">
+                    @Model.Batch.PickupWindowStartUtc.ToLocalTime().ToString("MMM dd, HH:mm") - 
+                    @Model.Batch.PickupWindowEndUtc.ToLocalTime().ToString("HH:mm")
+                </div>
+            </div>
+            
+            <div class="info-item animate-fade-in-left delay-4">
+                <div class="info-label">
+                    <i class="fas fa-credit-card me-2 text-primary"></i>Payment Mode:
+                </div>
+                <div class="info-value">@Model.PaymentMode</div>
+            </div>
+        </div>
+
+        <!-- Status and Timer Section -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 animate-fade-in-up delay-2">
+                    @if (Model.Status == MinuteLeftMeals.Models.ReservationStatus.Completed)
+                    {
+                        <div class="badge bg-success">
+                            <i class="fas fa-check me-1"></i>Completed
+                        </div>
+                    }
+                    else if (Model.ReadyMarkedAtUtc.HasValue)
+                    {
+                        var expiryIst = TimeZoneInfo.ConvertTimeFromUtc(Model.ReadyMarkedAtUtc.Value, istZone).AddMinutes(30);
+                        <div class="badge countdown animate-pulse" data-status="@Model.Status" data-expiry="@expiryIst.ToString("o")">
+                            <i class="fas fa-hourglass-half me-1"></i>--:--
+                        </div>
+                    }
+                    <button type="button" id="refreshStatus" class="btn btn-outline-secondary hover-lift">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh Status
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Alert -->
+        <div class="alert alert-info animate-fade-in-up delay-3">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Seller Tracking:</strong> Your order will be shown as pending to the seller until marked ready, then completed upon pickup verification.
+        </div>
+
+        <!-- Payment Information -->
+        <div class="card animate-fade-in-up delay-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-credit-card me-2"></i>Payment Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <div class="info-label">Payment Mode:</div>
+                            <div class="info-value">@Model.PaymentMode</div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Currency))
+                    {
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <div class="info-label">Amount Paid:</div>
+                                <div class="info-value fw-bold text-success">@Model.AmountPaid.ToString("C") (@Model.Currency)</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                @if (!string.IsNullOrWhiteSpace(Model.RazorpayPaymentId) || !string.IsNullOrWhiteSpace(Model.RazorpayOrderId) || !string.IsNullOrWhiteSpace(Model.PayerUpi))
+                {
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-3">Transaction Details</h6>
+                    <div class="row g-2">
+                        @if (!string.IsNullOrWhiteSpace(Model.RazorpayPaymentId))
+                        {
+                            <div class="col-12">
+                                <small class="text-muted">Razorpay Payment ID:</small>
+                                <div class="font-monospace small">@Model.RazorpayPaymentId</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.RazorpayOrderId))
+                        {
+                            <div class="col-12">
+                                <small class="text-muted">Razorpay Order ID:</small>
+                                <div class="font-monospace small">@Model.RazorpayOrderId</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.PayerUpi))
+                        {
+                            <div class="col-12">
+                                <small class="text-muted">UPI ID:</small>
+                                <div class="font-monospace small">@Model.PayerUpi</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- QR Code Section -->
+        <div id="qrSection">
+        @if (Model.ReadyForPickup)
+        {
+            <div class="card animate-fade-in-up delay-5">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>Pickup QR Code
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="qr-container">
+                        <p class="mb-3">
+                            <i class="fas fa-mobile-alt me-2"></i>Show this QR code to the seller at pickup
+                        </p>
+                        <img src="@Url.Action("Qr", new { value = Model.QrCodeValue })" alt="Pickup QR Code" class="hover-scale" />
+                        
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-2">
+                                <i class="fas fa-info-circle me-1"></i>If the seller can't scan, read out this code:
+                            </small>
+                            <div class="fw-bold font-monospace text-primary" style="word-break: break-all; font-size: 1.1rem;">
+                                @ViewBag.QrText
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace((string?)ViewBag.SellerPhone))
+                        {
+                            <div class="mt-3 p-3 border rounded">
+                                <i class="fas fa-phone me-2 text-success"></i>
+                                <strong>Seller Contact:</strong> 
+                                <a href="tel:@ViewBag.SellerPhone" class="text-decoration-none">@ViewBag.SellerPhone</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card animate-fade-in-up delay-5">
+                <div class="card-body text-center">
+                    <div class="py-5">
+                        <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                        <h5>QR Code Pending</h5>
+                        <p class="text-muted">Your pickup QR code will be available once the seller marks your order as ready.</p>
+                    </div>
+                </div>
+            </div>
+        }
+        </div>
+
+        <!-- Hidden template for ready QR (server values rendered) -->
+        <template id="qrReadyTemplate">
+            <div class="card animate-fade-in-up delay-5">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>Pickup QR Code
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="qr-container">
+                        <p class="mb-3">
+                            <i class="fas fa-mobile-alt me-2"></i>Show this QR code to the seller at pickup
+                        </p>
+                        <img src="@Url.Action("Qr", new { value = Model.QrCodeValue })" alt="Pickup QR Code" class="hover-scale" />
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-2">
+                                <i class="fas fa-info-circle me-1"></i>If the seller can't scan, read out this code:
+                            </small>
+                            <div class="fw-bold font-monospace text-primary" style="word-break: break-all; font-size: 1.1rem;">
+                                @ViewBag.QrText
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace((string?)ViewBag.SellerPhone))
+                        {
+                            <div class="mt-3 p-3 border rounded">
+                                <i class="fas fa-phone me-2 text-success"></i>
+                                <strong>Seller Contact:</strong>
+                                <a href="tel:@ViewBag.SellerPhone" class="text-decoration-none">@ViewBag.SellerPhone</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Review Section -->
+        <div class="card animate-fade-in-up delay-6">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-star me-2"></i>Rate Your Experience
+                </h4>
+            </div>
+            <div class="card-body">
+                @{
+                    var existing = ViewBag.Review as MinuteLeftMeals.Models.Review;
+                    bool canReview = Model.Status != MinuteLeftMeals.Models.ReservationStatus.PendingPickup;
+                }
+
+                @if (!canReview)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-clock me-2"></i>
+                        <strong>Review Pending:</strong> You can leave a review after the order is completed.
+                    </div>
+                }
+                else if (existing != null)
+                {
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="star-rating me-3">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fas fa-star @(i <= existing.Rating ? "text-warning" : "text-muted")"></i>
+                                }
+                            </div>
+                            <span class="fw-bold">Your Rating: @existing.Rating/5</span>
+                        </div>
+                        <p class="mb-0 text-muted">"@existing.Comment"</p>
+                    </div>
+                    <a class="btn btn-outline-primary" asp-action="Review" asp-route-id="@Model.Id">
+                        <i class="fas fa-edit me-1"></i>Edit Your Review
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-lg hover-lift" asp-action="Review" asp-route-id="@Model.Id">
+                        <i class="fas fa-pen me-2"></i>Write a Review
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <script>
+            (function(){
+                const id = @Model.Id;
+                const pollMs = 3000;
+                let shown = @Model.ReadyForPickup.ToString().ToLower() == "true";
+                async function check(){
+                    try{
+                        const res = await fetch('@Url.Action("Status", "Reservation")?id=' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        if(!res.ok) return;
+                        const data = await res.json();
+                        const statusEl = document.getElementById('statusText');
+                        if (statusEl) {
+                            statusEl.textContent = data.ready ? 'Ready for pickup' : 'Waiting for seller to mark ready';
+                        }
+                        const indicator = document.querySelector('.status-indicator');
+                        if (indicator) {
+                            indicator.classList.toggle('status-ready', !!data.ready);
+                            indicator.classList.toggle('status-waiting', !data.ready);
+                        }
+                        // Update countdown badge status based on live server status
+                        document.querySelectorAll('.countdown').forEach(el => {
+                            // API returns enum as number: 0 PendingPickup, 1 Completed, 2 Expired
+                            if (data.status === 1) {
+                                el.dataset.status = 'Completed';
+                            } else if (data.status === 2) {
+                                el.dataset.status = 'Expired';
+                            } else {
+                                el.dataset.status = 'PendingPickup';
+                            }
+                        });
+                        if(data.ready && !shown){
+                            const container = document.getElementById('qrSection');
+                            const tpl = document.getElementById('qrReadyTemplate');
+                            if (container && tpl) {
+                                container.innerHTML = tpl.innerHTML;
+                            }
+                            shown = true;
+                            // Stop polling after first ready transition
+                            return;
+                        }
+                    }catch(e){}
+                    setTimeout(check, pollMs);
+                }
+                setTimeout(check, pollMs);
+                const btn = document.getElementById('refreshStatus');
+                if (btn) btn.addEventListener('click', check);
+            })();
+
+            function updateCountdowns() {
+                const now = new Date();
+                document.querySelectorAll('.countdown').forEach(el => {
+                    const expiry = new Date(el.dataset.expiry);
+                    const diffMs = expiry - now;
+                    const status = (el.dataset.status || '').toString();
+                    if (status === 'Completed') {
+                        el.innerText = 'Completed';
+                        el.className = 'badge bg-success';
+                        return;
+                    }
+                    if (diffMs <= 0) {
+                        el.innerText = 'Expired';
+                        el.className = 'badge bg-danger';
+                    } else {
+                        const mins = Math.floor(diffMs / 60000);
+                        const secs = Math.floor((diffMs % 60000) / 1000);
+                        el.innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+                    }
+                });
+            }
+            setInterval(updateCountdowns, 1000);
+            updateCountdowns();
+        </script>
+    }

@@ -1,0 +1,258 @@
+@{
+    ViewData["Title"] = "Minute-Left Meals - Fresh Food, Last Minute Deals";
+}
+
+<!-- Hero Section -->
+<div class="hero-section bg-success text-white py-5 mb-5 rounded">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-utensils me-3"></i>
+            Fresh Food, Last Minute Deals
+        </h1>
+        <p class="lead mb-4">
+            Discover amazing discounts on quality meals while helping reduce food waste.  
+            Connect with local restaurants and vendors for incredible last-minute deals.
+        </p>
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+            <a href="@Url.Action("Index","BuyerPortal")" class="btn btn-light btn-lg px-4">
+                <i class="fas fa-shopping-bag me-2"></i>
+                Start Shopping
+            </a>
+            <a href="@Url.Action("Index","SellerPortal")" class="btn btn-outline-light btn-lg px-4">
+                <i class="fas fa-store me-2"></i>
+                Become a Seller
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Section -->
+<div class="row mb-5">
+    <div class="col-md-4 text-center mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-success mb-3">
+                    <i class="fas fa-percentage" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title">Up to 70% Off</h5>
+                <p class="card-text text-muted">On quality meals from top restaurants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-info mb-3">
+                    <i class="fas fa-bell" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title">Real-time Notifications</h5>
+                <p class="card-text text-muted">Get instant alerts for new deals</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-warning mb-3">
+                    <i class="fas fa-leaf" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="card-title">Eco-Friendly</h5>
+                <p class="card-text text-muted">Help reduce food waste together</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose Section -->
+<div class="bg-light py-5 mb-5 rounded">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-6 fw-bold">Why Choose MinuteLeftMeals?</h2>
+            <p class="lead text-muted">Connecting food lovers with amazing deals while fighting food waste.</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-tags text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Great Discounts</h5>
+                        <p class="text-muted">Save up to 70% on quality meals from local restaurants and food vendors.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-recycle text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Reduce Food Waste</h5>
+                        <p class="text-muted">Help the environment by purchasing surplus food that would otherwise be thrown away.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-clock text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Last-Minute Deals</h5>
+                        <p class="text-muted">Get notified about fresh deals in real-time.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-map-marker-alt text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Local Discovery</h5>
+                        <p class="text-muted">Find amazing food deals near you and support local businesses.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-shopping-cart text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Easy Ordering</h5>
+                        <p class="text-muted">Simple, fast ordering process with secure payments.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-shield-alt text-success me-3" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5>Quality Assured</h5>
+                        <p class="text-muted">All our partner restaurants maintain high standards.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Get Started Section -->
+<div class="row mb-5">
+    <div class="col-12 text-center mb-4">
+        <h2 class="display-6 fw-bold">Get Started Today</h2>
+        <p class="lead text-muted">Choose your path and start saving on delicious meals.</p>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-body p-4 text-center">
+                <div class="text-primary mb-3">
+                    <i class="fas fa-shopping-bag" style="font-size: 3rem;"></i>
+                </div>
+                <h3 class="card-title">For Food Lovers</h3>
+                <p class="card-text mb-4">Browse amazing deals, discover new restaurants, and save money while helping the environment.</p>
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-2"><a href="@Url.Action("Index","BuyerPortal")" class="text-decoration-none"><i class="fas fa-arrow-right me-2"></i>Buyer Portal</a></li>
+                    <li class="mb-2"><a href="@Url.Action("Sellers","Buyer")" class="text-decoration-none"><i class="fas fa-arrow-right me-2"></i>Browse Restaurants</a></li>
+                </ul>
+                <a href="@Url.Action("Index","BuyerPortal")" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag me-2"></i>
+                    Start Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-body p-4 text-center">
+                <div class="text-warning mb-3">
+                    <i class="fas fa-store" style="font-size: 3rem;"></i>
+                </div>
+                <h3 class="card-title">For Restaurants</h3>
+                <p class="card-text mb-4">Reduce waste, increase revenue, and reach new customers by selling your surplus food.</p>
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-2"><a href="@Url.Action("Index","SellerPortal")" class="text-decoration-none"><i class="fas fa-arrow-right me-2"></i>Seller Portal</a></li>
+                    <li class="mb-2"><a href="@Url.Action("Items","Seller")" class="text-decoration-none"><i class="fas fa-arrow-right me-2"></i>Seller Dashboard</a></li>
+                </ul>
+                <a href="@Url.Action("Index","SellerPortal")" class="btn btn-warning btn-lg">
+                    <i class="fas fa-store me-2"></i>
+                    Start Selling
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Impact Section -->
+<div class="bg-success text-white py-5 rounded">
+    <div class="container text-center">
+        <h2 class="display-6 fw-bold mb-4">Our Impact</h2>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="mb-2">
+                    <i class="fas fa-users" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="fw-bold">1000+</h4>
+                <p>Happy Customers</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="mb-2">
+                    <i class="fas fa-store" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="fw-bold">500+</h4>
+                <p>Partner Restaurants</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="mb-2">
+                    <i class="fas fa-utensils" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="fw-bold">10,000+</h4>
+                <p>Meals Saved</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="mb-2">
+                    <i class="fas fa-rupee-sign" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="fw-bold">₹50,00,000+</h4>
+                <p>Money Saved</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if ((User?.Identity?.IsAuthenticated ?? false) && User.IsInRole("Buyer"))
+{
+    <form id="geoSaveForm" method="post" asp-controller="Buyer" asp-action="SaveLocation">
+        <input type="hidden" name="lat" />
+        <input type="hidden" name="lon" />
+    </form>
+
+    <script>
+        (function () {
+            if (!navigator.geolocation) return;
+            var form = document.getElementById('geoSaveForm');
+            if (!form) return;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                form.lat.value = pos.coords.latitude.toFixed(6);
+                form.lon.value = pos.coords.longitude.toFixed(6);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': form.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: new URLSearchParams({ lat: form.lat.value, lon: form.lon.value })
+                }).then(function () {
+                    window.location.href = '/buyer/sellers?lat=' + form.lat.value + '&lon=' + form.lon.value;
+                }).catch(function(){});
+            });
+        })();
+    </script>
+}

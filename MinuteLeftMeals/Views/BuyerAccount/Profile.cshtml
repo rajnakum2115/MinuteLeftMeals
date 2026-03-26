@@ -1,0 +1,179 @@
+@model MinuteLeftMeals.ViewModels.ProfileViewModel
+@{
+    Layout = "~/Views/Shared/_BuyerLayout.cshtml";
+    ViewData["Title"] = "My Profile - Update Your Information";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-user-circle me-3"></i>My Profile
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Update your personal information and preferences</p>
+    </div>
+</div>
+
+<!-- Profile Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                @if (TempData["ProfileSaved"] != null)
+                {
+                    <div class="alert alert-success animate-fade-in-up mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Profile updated successfully! Your changes have been saved.
+                    </div>
+                }
+                
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="feature-icon me-3" style="background: var(--gradient-primary);">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Personal Information</h4>
+                                <small class="text-muted">Keep your profile information up to date</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            @Html.AntiForgeryToken()
+                            
+                            @if (ViewData.ModelState.ErrorCount > 0)
+                            {
+                                <div class="alert alert-danger animate-fade-in-up">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <div asp-validation-summary="All"></div>
+                                </div>
+                            }
+                            
+                            <!-- Display Name -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-2 text-primary"></i>Display Name
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="DisplayName" 
+                                       placeholder="Enter your preferred display name" />
+                                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                                <small class="text-muted">This name will be visible to restaurants when you place orders</small>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2 text-success"></i>Email Address
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="Email" 
+                                       placeholder="Enter your email address" type="email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                                <div class="alert alert-info mt-2 py-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>Your email will be updated immediately after saving. You'll use this for login.</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Phone -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-phone me-2 text-warning"></i>Phone Number
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="Phone" 
+                                       placeholder="Enter your 10-digit phone number" type="tel" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                                <small class="text-muted">We'll use this to contact you about your orders if needed</small>
+                            </div>
+                            
+                            <!-- Profile Tips -->
+                            <div class="alert alert-light border mb-4">
+                                <h6><i class="fas fa-lightbulb me-2 text-primary"></i>Profile Tips</h6>
+                                <ul class="mb-0 small">
+                                    <li>Use a clear display name that restaurants can easily identify</li>
+                                    <li>Keep your email updated to receive order confirmations</li>
+                                    <li>Provide a valid phone number for order-related communications</li>
+                                    <li>Your information is kept secure and never shared with third parties</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a class="btn btn-outline-secondary btn-lg hover-lift" asp-controller="BuyerPortal" asp-action="Index">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg hover-lift">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Account Security -->
+                <div class="text-center mt-4 animate-fade-in-up delay-1">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <i class="fas fa-shield-alt text-success fa-2x mb-2"></i>
+                            <h6>Account Security</h6>
+                            <small class="text-muted">
+                                Your personal information is encrypted and secure. 
+                                We never share your data with third parties without your consent.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="row g-3 mt-4 animate-fade-in-up delay-2">
+                    <div class="col-md-4">
+                        <a asp-controller="Buyer" asp-action="Location" class="btn btn-outline-primary w-100 hover-lift">
+                            <i class="fas fa-map-marker-alt me-2"></i>Update Location
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Reservation" asp-action="History" class="btn btn-outline-secondary w-100 hover-lift">
+                            <i class="fas fa-history me-2"></i>Order History
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-success w-100 hover-lift">
+                            <i class="fas fa-shopping-cart me-2"></i>View Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Form validation feedback
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const displayName = document.querySelector('input[name="DisplayName"]').value.trim();
+            const email = document.querySelector('input[name="Email"]').value.trim();
+            const phone = document.querySelector('input[name="Phone"]').value.trim();
+            
+            if (!displayName) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please enter a display name.', 'warning');
+                return;
+            }
+            
+            if (!email) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please enter an email address.', 'warning');
+                return;
+            }
+            
+            if (phone && !/^\d{10}$/.test(phone)) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please enter a valid 10-digit phone number.', 'warning');
+                return;
+            }
+        });
+    </script>
+}

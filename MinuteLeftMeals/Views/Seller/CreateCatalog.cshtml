@@ -1,0 +1,138 @@
+@model MinuteLeftMeals.Models.Catalog
+@{
+    ViewData["Title"] = "Create New Catalog - Organize Your Menu";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-folder-plus me-3"></i>Create New Catalog
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Organize your food items into categories</p>
+    </div>
+</div>
+
+<!-- Create Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="feature-icon me-3" style="background: var(--gradient-secondary);">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Catalog Information</h4>
+                                <small class="text-muted">Create a new category for your menu items</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            @Html.AntiForgeryToken()
+                            
+                            @if (ViewData.ModelState.ErrorCount > 0)
+                            {
+                                <div class="alert alert-danger animate-fade-in-up">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <div asp-validation-summary="All"></div>
+                                </div>
+                            }
+                            
+                            <!-- Catalog Name -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-tag me-2 text-primary"></i>Catalog Name
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="Name" placeholder="e.g., Main Dishes, Desserts, Beverages" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                                <small class="text-muted">Choose a clear, descriptive name for this category</small>
+                            </div>
+                            
+                            <!-- Description -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-align-left me-2 text-info"></i>Description
+                                </label>
+                                <textarea class="form-control" asp-for="Description" rows="4" 
+                                          placeholder="Describe what types of items will be in this catalog..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                                <small class="text-muted">Optional: Help customers understand what's in this category</small>
+                            </div>
+                            
+                            <!-- Examples -->
+                            <div class="alert alert-info mb-4">
+                                <h6><i class="fas fa-lightbulb me-2"></i>Catalog Ideas</h6>
+                                <div class="row g-2 small">
+                                    <div class="col-md-6">
+                                        <ul class="mb-0">
+                                            <li>Main Courses</li>
+                                            <li>Appetizers</li>
+                                            <li>Desserts</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <ul class="mb-0">
+                                            <li>Beverages</li>
+                                            <li>Vegetarian</li>
+                                            <li>Daily Specials</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="@Url.Action("Catalogs")" class="btn btn-outline-secondary btn-lg hover-lift">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-success btn-lg hover-lift">
+                                    <i class="fas fa-save me-2"></i>Create Catalog
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Benefits Info -->
+                <div class="text-center mt-4 animate-fade-in-up delay-1">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6><i class="fas fa-info-circle me-2 text-primary"></i>Why Use Catalogs?</h6>
+                            <p class="small text-muted mb-0">
+                                Catalogs help you organize your menu, making it easier for customers to find what they want 
+                                and for you to manage your inventory efficiently.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Form validation feedback
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const name = document.querySelector('input[name="Name"]').value.trim();
+            
+            if (!name) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Please enter a catalog name.', 'warning');
+                return;
+            }
+            
+            if (name.length < 2) {
+                e.preventDefault();
+                MinuteLeftMeals.showNotification('Catalog name should be at least 2 characters long.', 'warning');
+                return;
+            }
+        });
+    </script>
+}
+
+

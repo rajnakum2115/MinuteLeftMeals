@@ -1,0 +1,148 @@
+@model MinuteLeftMeals.ViewModels.ProfileViewModel
+@{
+    Layout = "~/Views/Shared/_SellerLayout.cshtml";
+    ViewData["Title"] = "Seller Profile - Update Business Information";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="animate-fade-in-down">
+            <i class="fas fa-user-tie me-3"></i>My Seller Profile
+        </h1>
+        <p class="lead animate-fade-in-up delay-1">Update your business display name, email, and contact number</p>
+    </div>
+</div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                @if (TempData["ProfileSaved"] != null)
+                {
+                    <div class="alert alert-success animate-fade-in-up mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Profile updated successfully! Your changes have been saved.
+                    </div>
+                }
+
+                <div class="card hover-lift animate-fade-in-up">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="feature-icon me-3" style="background: var(--gradient-primary);">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Business Information</h4>
+                                <small class="text-muted">Keep your seller profile up to date</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            @Html.AntiForgeryToken()
+
+                            @if (ViewData.ModelState.ErrorCount > 0)
+                            {
+                                <div class="alert alert-danger animate-fade-in-up">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <div asp-validation-summary="All"></div>
+                                </div>
+                            }
+
+                            <!-- Business/Display Name -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-store me-2 text-primary"></i>Business Name
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="DisplayName"
+                                       placeholder="Enter your business/display name" />
+                                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                                <small class="text-muted">Shown to buyers across the platform</small>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2 text-success"></i>Email Address
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="Email" type="email"
+                                       placeholder="Enter business email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                                <div class="alert alert-info mt-2 py-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>We use this email for login and important notifications.</small>
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-phone me-2 text-warning"></i>Phone Number
+                                </label>
+                                <input class="form-control form-control-lg" asp-for="Phone" type="tel"
+                                       placeholder="Enter a 10-digit contact number" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                                <small class="text-muted">Buyers may contact you for order coordination</small>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a class="btn btn-outline-secondary btn-lg hover-lift" asp-controller="SellerPortal" asp-action="Index">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg hover-lift">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Helpful Tips -->
+                <div class="alert alert-light border mt-4 animate-fade-in-up">
+                    <h6 class="mb-2"><i class="fas fa-lightbulb me-2 text-primary"></i>Tips</h6>
+                    <ul class="mb-0 small">
+                        <li>Use a recognizable business name so buyers can find you.</li>
+                        <li>Keep your email and phone current for order notifications.</li>
+                    </ul>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="row g-3 mt-4 animate-fade-in-up delay-1">
+                    <div class="col-md-4">
+                        <a asp-controller="Seller" asp-action="Dashboard" class="btn btn-outline-primary w-100 hover-lift">
+                            <i class="fas fa-chart-line me-2"></i>Dashboard
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Seller" asp-action="Items" class="btn btn-outline-secondary w-100 hover-lift">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a asp-controller="Seller" asp-action="Orders" class="btn btn-outline-success w-100 hover-lift">
+                            <i class="fas fa-clipboard-list me-2"></i>Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Basic client-side checks mirroring the buyer profile
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const name = document.querySelector('input[name="DisplayName"]').value.trim();
+            const email = document.querySelector('input[name="Email"]').value.trim();
+            const phone = document.querySelector('input[name="Phone"]').value.trim();
+
+            if (!name) { e.preventDefault(); MinuteLeftMeals.showNotification('Please enter a business name.', 'warning'); return; }
+            if (!email) { e.preventDefault(); MinuteLeftMeals.showNotification('Please enter an email.', 'warning'); return; }
+            if (phone && !/^\d{10}$/.test(phone)) { e.preventDefault(); MinuteLeftMeals.showNotification('Please enter a valid 10-digit phone number.', 'warning'); return; }
+        });
+    </script>
+}

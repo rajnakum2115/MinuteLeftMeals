@@ -1,0 +1,35 @@
+@model List<MinuteLeftMeals.Models.Reservation>
+@{
+    var total = (int)(ViewBag.Total ?? Model.Count);
+    var page = (int)(ViewBag.Page ?? 1);
+    var pageSize = (int)(ViewBag.PageSize ?? Model.Count);
+    int pages = (int)Math.Ceiling((double)total / pageSize);
+    string qSeller = Context.Request.Query["seller"].ToString();
+    string qFrom = Context.Request.Query["from"].ToString();
+    string qTo = Context.Request.Query["to"].ToString();
+    string qStatus = Context.Request.Query["status"].ToString();
+}
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("HistoryCsv", new { seller = qSeller, from = qFrom, to = qTo, status = qStatus })">Export CSV</a>
+    </div>
+    @if (pages > 1)
+    {
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(page <= 1 ? "disabled" : null)">
+                    <a class="page-link" href="@Url.Action("History", new { seller = qSeller, from = qFrom, to = qTo, status = qStatus, page = page - 1, pageSize })">Prev</a>
+                </li>
+                @for (var p = 1; p <= pages; p++)
+                {
+                    <li class="page-item @(p == page ? "active" : null)">
+                        <a class="page-link" href="@Url.Action("History", new { seller = qSeller, from = qFrom, to = qTo, status = qStatus, page = p, pageSize })">@p</a>
+                    </li>
+                }
+                <li class="page-item @(page >= pages ? "disabled" : null)">
+                    <a class="page-link" href="@Url.Action("History", new { seller = qSeller, from = qFrom, to = qTo, status = qStatus, page = page + 1, pageSize })">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
